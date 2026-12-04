@@ -535,12 +535,9 @@ footer .dev-link{display:inline-flex}footer .dev-link:focus-visible{outline:2px 
 /* ---- Os de vidro líquido ---- */
 .omh__defs{position:absolute;width:0;height:0;overflow:hidden}
 .omh__glass{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+.omh__gcv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .omh__o{position:absolute;left:0;top:0;pointer-events:auto;cursor:grab;touch-action:none;transform-origin:50% 50%;will-change:transform;
-  -webkit-clip-path:url(#omh-oclip);clip-path:url(#omh-oclip);
-  background:linear-gradient(140deg,rgba(255,255,255,.20) 0%,rgba(255,255,255,.05) 38%,rgba(255,255,255,0) 60%,rgba(242,61,126,.12) 100%);
-  -webkit-backdrop-filter:blur(6px) saturate(1.2) brightness(1.1);
-  backdrop-filter:blur(6px) saturate(1.2) brightness(1.1);
-  backdrop-filter:url(#omh-lg) blur(1.5px) saturate(1.15) brightness(1.1) contrast(1.05)}
+  -webkit-clip-path:url(#omh-oclip);clip-path:url(#omh-oclip)}
 .omh__o.is-drag{cursor:grabbing}
 .omh__o-shine{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transition:opacity .4s}
 .omh__o::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 40% at 50% 30%,rgba(255,255,255,.22),transparent 70%);opacity:0;transition:opacity .35s}
@@ -1106,6 +1103,7 @@ dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.classList.contains(
 
       // parallax do palco (mouse + scroll)
       stage.style.transform = 'translate3d(' + (m.x * 10).toFixed(1) + 'px,' + (m.y * 8 + (window.innerWidth > 900 && !story ? scr * H * 0.16 : 0)).toFixed(1) + 'px,0)';
+      drawLens();
     }
 
     function loop(now) {
@@ -1198,16 +1196,76 @@ dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.classList.contains(
       o.y = rnd(0.12, 0.88) * GH;
       o.r = rnd(-28, 28); o.vr = rnd(-7, 7); o.ph = rnd(0, TAU); o.wob = 0; o.wv = 0;
     }
+    // ---- lente de vidro líquido desenhada em canvas: funciona igual em Chrome, Safari, Firefox e Edge ----
+    var O_PATH = 'M418.2,175.3c0-30.4-1.2-88.4-118.8-88.4h-3c-112.8,0-118.6,53.5-118.8,84.7v251.9c.2,31.1,5.9,84.7,118.8,84.7h3c117.5,0,118.9-58.1,118.8-88.4v-244.3ZM316.3,438.1c0,9.7-6.5,14.5-18.4,14.5-11.9,0-18.3-4.8-18.4-14.5V156.7c0-9.7,6.5-14.5,18.4-14.5,11.9,0,18.3,4.8,18.4,14.5v281.4Z';
+    var OP = window.Path2D ? new Path2D(O_PATH) : null, lc = null, lctx = null, ld = 1, lBg = null, lShade = null, lGlow = null;
+    function sizeLens() {
+      if (!lc) return;
+      ld = Math.min(window.devicePixelRatio || 1, 1.5);
+      lc.width = Math.round(GW * ld); lc.height = Math.round(GH * ld);
+      var a = 118 * Math.PI / 180, dx = Math.sin(a), dy = -Math.cos(a), len = Math.abs(GW * dx) + Math.abs(GH * dy);
+      lBg = lctx.createLinearGradient(GW / 2 - dx * len / 2, GH / 2 - dy * len / 2, GW / 2 + dx * len / 2, GH / 2 + dy * len / 2);
+      [[0, '#302760'], [0.38, '#3f3282'], [0.58, '#4f3490'], [0.74, '#5c3694'], [0.9, '#85398a'], [1, '#a53b83']].forEach(function (c) { lBg.addColorStop(c[0], c[1]); });
+      if (window.innerWidth > 900) {
+        lShade = lctx.createLinearGradient(0, 0, GW, 0);
+        lShade.addColorStop(0, 'rgba(40,31,86,.78)'); lShade.addColorStop(0.38, 'rgba(40,31,86,.35)'); lShade.addColorStop(0.6, 'rgba(40,31,86,0)');
+      } else {
+        lShade = lctx.createLinearGradient(0, 0, 0, GH);
+        lShade.addColorStop(0, 'rgba(40,31,86,.7)'); lShade.addColorStop(0.55, 'rgba(40,31,86,.2)'); lShade.addColorStop(0.8, 'rgba(40,31,86,0)');
+      }
+      lGlow = lctx.createRadialGradient(GW * 0.78, GH * 0.52, 0, GW * 0.78, GH * 0.52, Math.max(GW, GH) * 0.6);
+      lGlow.addColorStop(0, 'rgba(242,61,126,.2)'); lGlow.addColorStop(1, 'rgba(242,61,126,0)');
+    }
+    function oPathTransform(o, cx, cy) {
+      lctx.setTransform(ld, 0, 0, ld, 0, 0);
+      lctx.translate(cx, cy); lctx.rotate(o.r * Math.PI / 180); lctx.translate(-o.w / 2, -o.h / 2);
+      lctx.scale(o.w / 240.6, o.h / 421.4); lctx.translate(-177.6, -86.9);
+    }
+    function drawLens() {
+      if (!lctx || !OP) return;
+      lctx.setTransform(ld, 0, 0, ld, 0, 0); lctx.clearRect(0, 0, GW, GH);
+      var pr = pin.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+      var offX = sr.left - pr.left, offY = sr.top - pr.top, ks = cv.width / Math.max(1, sr.width);
+      for (var i = 0; i < Os.length; i++) {
+        var o = Os[i], cx = o.x, cy = o.y - sY * (o.d - 0.4) * 0.45, R = Math.max(o.w, o.h) * 0.62, rad = o.r * Math.PI / 180;
+        if (cx + R < 0 || cx - R > GW || cy + R < 0 || cy - R > GH) continue;
+        lctx.save();
+        oPathTransform(o, cx, cy); lctx.clip(OP, 'evenodd');
+        lctx.setTransform(ld, 0, 0, ld, 0, 0);
+        // o que está atrás do O: fundo do banner + onda, ampliados e deslocados (refração)
+        lctx.fillStyle = lBg; lctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+        lctx.fillStyle = lGlow; lctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+        lctx.fillStyle = lShade; lctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+        var M = 1.25, half = R / M, scx = cx - offX + Math.sin(rad) * o.w * 0.14, scy = cy - offY - Math.cos(rad) * o.h * 0.03;
+        var sx0 = (scx - half) * ks, sy0 = (scy - half) * ks, sw = half * 2 * ks, sh = half * 2 * ks;
+        var dx0 = cx - R, dy0 = cy - R, dw = R * 2, dh = R * 2, f = dw / sw;
+        if (sx0 < 0) { dx0 -= sx0 * f; dw += sx0 * f; sw += sx0; sx0 = 0; }
+        if (sy0 < 0) { dy0 -= sy0 * f; dh += sy0 * f; sh += sy0; sy0 = 0; }
+        if (sx0 + sw > cv.width) { var ex = sx0 + sw - cv.width; sw -= ex; dw -= ex * f; }
+        if (sy0 + sh > cv.height) { var ey = sy0 + sh - cv.height; sh -= ey; dh -= ey * f; }
+        if (sw > 1 && sh > 1) lctx.drawImage(cv, sx0, sy0, sw, sh, dx0, dy0, dw, dh);
+        // véu do vidro
+        var g = lctx.createLinearGradient(cx - o.w / 2, cy - o.h / 2, cx + o.w / 2, cy + o.h / 2);
+        g.addColorStop(0, 'rgba(255,255,255,.2)'); g.addColorStop(0.45, 'rgba(255,255,255,.04)'); g.addColorStop(1, 'rgba(242,61,126,.14)');
+        lctx.fillStyle = g; lctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+        // espessura: sombra interna e brilho nas bordas
+        oPathTransform(o, cx, cy);
+        lctx.lineWidth = 18; lctx.strokeStyle = 'rgba(18,10,52,.28)'; lctx.stroke(OP);
+        lctx.lineWidth = 6; lctx.strokeStyle = 'rgba(255,255,255,.22)'; lctx.stroke(OP);
+        lctx.restore();
+      }
+    }
     function buildGlass() {
       if (!gl || !tpl || !tpl.content) return;
       gl.innerHTML = ''; Os = [];
       var r = pin.getBoundingClientRect(); GW = r.width; GH = r.height;
+      lc = document.createElement('canvas'); lc.className = 'omh__gcv'; gl.appendChild(lc); lctx = lc.getContext('2d'); sizeLens();
       var n = cfg.glass[window.innerWidth <= 600 ? 'mobile' : window.innerWidth <= 1100 ? 'tablet' : 'desktop'];
       for (var i = 0; i < n; i++) {
         var el = tpl.content.firstElementChild.cloneNode(true); gl.appendChild(el);
         var o = { el: el, drag: false, hot: false, slot: i, n: n }; Os.push(o); spawn(o, true); bindO(o);
       }
-      placeAll();
+      placeAll(); drawLens();
     }
     function placeO(o) {
       // sem deformação: o O só se desloca e gira, mantendo sempre a forma do logo
@@ -1278,7 +1336,7 @@ dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.classList.contains(
         moved += Math.abs(e.clientX - lx) + Math.abs(e.clientY - ly);
         lx = e.clientX; ly = e.clientY; lt = now;
         o.x = e.clientX - r.left - sx; o.y = e.clientY - r.top - sy;
-        if (!raf) placeO(o);
+        if (!raf) { placeO(o); drawLens(); }
       });
       function release() {
         if (!o.drag) return;
@@ -1302,7 +1360,7 @@ dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.classList.contains(
     window.addEventListener('scroll', function () {
       var y = window.pageYOffset, dy = y - sLast; sLast = y;
       var rr = root.getBoundingClientRect(); sY = story ? spT * 260 : clamp(-rr.top, 0, rr.height);
-      if (reduce || paused || !Os.length || rr.bottom < 0) { placeAll(); return; }
+      if (reduce || paused || !Os.length || rr.bottom < 0) { placeAll(); drawLens(); return; }
       var k = clamp(dy, -60, 60) * cfg.glassScroll;
       for (var i = 0; i < Os.length; i++) {
         var o = Os[i]; if (o.drag) continue;
@@ -1316,12 +1374,12 @@ dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.classList.contains(
         var q = Os[(Math.random() * Os.length) | 0], sr = stage.getBoundingClientRect();
         kicks.push([(q.x - (sr.left - rr.left) - x0) / (x1 - x0), Math.min(1.2, Math.abs(k) / 60)]);
       }
-      if (!raf) placeAll();
+      if (!raf) { placeAll(); drawLens(); }
     }, { passive: true });
     buildGlass();
     var lastGW = window.innerWidth;
     window.addEventListener('resize', function () {
-      var r = pin.getBoundingClientRect(); GW = r.width; GH = r.height;
+      var r = pin.getBoundingClientRect(); GW = r.width; GH = r.height; sizeLens();
       if ((lastGW > 1100) !== (window.innerWidth > 1100) || (lastGW > 600) !== (window.innerWidth > 600)) buildGlass();
       lastGW = window.innerWidth;
     });

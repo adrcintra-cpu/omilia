@@ -78,7 +78,7 @@ Para usar o banner sem narrativa (ciclo automático de 15 s), adicione `data-omh
 - **Os de vidro líquido:** Os do logo Omilia, em vidro com refração. Com a página parada eles só flutuam; ao rolar, ganham impulso, giram, se deslocam em profundidades diferentes (parallax) e mandam pulsos pela onda.
   Eles fogem do cursor, batem uns nos outros, podem ser **arrastados e arremessados**,
   e um clique num O manda um pulso pela onda. A onda também cresce onde um O passa por cima dela.
-  A refração completa aparece no Chrome e no Edge; Safari e Firefox mostram o vidro desfocado, sem distorção.
+  O efeito de vidro (lente que amplia e desloca a onda e o fundo) é desenhado em canvas, então aparece igual em Chrome, Safari, Firefox e Edge.
 
 ## Acessibilidade e desempenho
 - Textos e botões são HTML real (SEO e leitores de tela). O título mantém o texto completo em `aria-label`.

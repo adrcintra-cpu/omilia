@@ -149,12 +149,9 @@
 /* ---- Os de vidro líquido ---- */
 .omh__defs{position:absolute;width:0;height:0;overflow:hidden}
 .omh__glass{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+.omh__gcv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .omh__o{position:absolute;left:0;top:0;pointer-events:auto;cursor:grab;touch-action:none;transform-origin:50% 50%;will-change:transform;
-  -webkit-clip-path:url(#omh-oclip);clip-path:url(#omh-oclip);
-  background:linear-gradient(140deg,rgba(255,255,255,.20) 0%,rgba(255,255,255,.05) 38%,rgba(255,255,255,0) 60%,rgba(242,61,126,.12) 100%);
-  -webkit-backdrop-filter:blur(6px) saturate(1.2) brightness(1.1);
-  backdrop-filter:blur(6px) saturate(1.2) brightness(1.1);
-  backdrop-filter:url(#omh-lg) blur(1.5px) saturate(1.15) brightness(1.1) contrast(1.05)}
+  -webkit-clip-path:url(#omh-oclip);clip-path:url(#omh-oclip)}
 .omh__o.is-drag{cursor:grabbing}
 .omh__o-shine{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transition:opacity .4s}
 .omh__o::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 40% at 50% 30%,rgba(255,255,255,.22),transparent 70%);opacity:0;transition:opacity .35s}
