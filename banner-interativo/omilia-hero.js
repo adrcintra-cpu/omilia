@@ -23,7 +23,8 @@
     glass: { desktop: 5, tablet: 4, mobile: 3 },        // Os de vidro líquido
     glassSize: [300, 640],  // altura mínima e máxima de cada O, em px (desktop)
     glassSpeed: 1,          // deriva lenta quando a página está parada
-    glassScroll: 1          // força dos efeitos dos Os ao rolar a página
+    glassScroll: 1,         // força dos efeitos dos Os ao rolar a página
+    story: true             // narrativa guiada pela rolagem (Escutar → Compreender → Resolver → Aprender)
   };
 
   var TAU = Math.PI * 2;
@@ -51,7 +52,26 @@
     };
   }
 
+  // Fases da narrativa, a partir do progresso da rolagem p (0 a 1) e do tempo t (para o movimento orgânico)
+  // 0–0.2 Escutar · 0.2–0.4 Compreender · 0.4–0.6 Resolver · 0.6–0.8 Aprender · 0.8–1 mensagem principal
+  function storyPhases(p, t) {
+    return {
+      amp: 0.6 + 0.4 * ss(0.2, 0.36, p),
+      line: 0.03 + 0.97 * ss(0.05, 0.32, p),                    // de linha reta a gráfico
+      L: 1 - ss(0.16, 0.26, p), xf: ((t * 0.3) % 1.4) - 0.2,     // escuta: pulsos percorrendo a linha
+      N: ss(0.21, 0.32, p) - ss(0.44, 0.52, p),
+      B: ss(0.42, 0.53, p) - ss(0.62, 0.7, p),
+      R: ss(0.6, 0.64, p) * (1 - ss(0.78, 0.84, p)), xr: -0.12 + 1.24 * ss(0.62, 0.8, p),
+      O: ss(0.64, 0.8, p)
+    };
+  }
+
   function Hero(root, cfg) {
+    var story = cfg.story && root.classList.contains('omh--story');
+    if (!story) root.classList.remove('omh--story');
+    var pin = root.querySelector('.omh__pin') || root;
+    var chapters = [].slice.call(root.querySelectorAll('.omh__ch'));
+    var sp = 0, spT = 0, chIdx = -1;
     var stage = root.querySelector('.omh__stage');
     var cv = root.querySelector('.omh__canvas');
     var ctx = cv && cv.getContext && cv.getContext('2d');
@@ -59,7 +79,7 @@
     var flows = [].slice.call(root.querySelectorAll('.omh__flow'));
     var steps = [].slice.call(root.querySelectorAll('.omh__steps li'));
     var btn = root.querySelector('.omh__toggle');
-    var title = root.querySelector('.omh__title');
+    var titles = [].slice.call(root.querySelectorAll('.omh__ttl'));
     var mq = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 
     var fq = 1, intro = 0, W = 1, H = 1, dpr = 1, mode = 'desktop', nLines = 0, parts = [], grad = null, x0 = 0, x1 = 1, step = 3;
@@ -91,7 +111,8 @@
     function frame(dt) {
       var cyc = cfg.cycle, tc = ((clock % cyc) + cyc) % cyc;
       var u = reduce ? cfg.staticAt : tc / cyc * 15, tau = TAU * u / 15;
-      var S = phases(u);
+      if (story) { sp = reduce ? spT : sp + (spT - sp) * Math.min(1, dt * 5 || 1); tau = TAU * tc / cyc; }
+      var S = story ? storyPhases(sp, clock) : phases(u);
       glassStep(dt);
       bumps = glassBumps();
       var k = Math.min(1, dt * 4);
@@ -99,7 +120,7 @@
       var scr = cfg.scroll ? scrollK : 0;
       // abertura: uma linha reta se estende do centro e depois ganha amplitude
       var iL = reduce ? 1 : 1 - Math.pow(1 - ss(0, 1.3, intro), 3), iA = reduce ? 1 : ss(0.8, 2.9, intro);
-      var A = cfg.amplitude * S.amp * (1 - 0.62 * scr) * iA;
+      var A = cfg.amplitude * S.amp * (1 - 0.62 * scr) * iA * (S.line === undefined ? 1 : S.line);
       var mid = H * 0.5 + m.y * H * 0.03;
       var span = x1 - x0, ab = H * 0.3 * A, ar = H * 0.2 * A;
       var maxW = 0; flowW.forEach(function (w) { if (w > maxW) maxW = w; });
@@ -124,7 +145,8 @@
         var e = E(s) * maskL(s) * mouseG(s) * under(s) * (1 - S.B * ss(sBold - 0.1, sBold, s));
         var y = 0.6 * Math.sin(TAU * 15 * fq * s - 3 * tau) + 0.4 * Math.sin(TAU * 6.5 * fq * s + 2 * tau + 1.1);
         y += S.L * 0.3 * ss(S.xf - 0.25, S.xf, s) * (1 - ss(S.xf, S.xf + 0.05, s)) * Math.sin(TAU * 34 * fq * s - 9 * tau);
-        return base(s) + ab * e * y;
+        var lv = S.line === undefined ? 0 : S.L * H * 0.07 * env(s) * ss(S.xf - 0.16, S.xf, s) * (1 - ss(S.xf, S.xf + 0.025, s)) * Math.sin(TAU * 30 * fq * s - 10 * tau);
+        return base(s) + ab * e * y + lv;
       }
       function ribbon(s, z) {
         var e = (E(s) * 0.9 + 0.1 * env(s)) * maskL(s) * mouseG(s) * under(s);
@@ -254,16 +276,34 @@
         } else el.style.opacity = '0';
       }
 
-      // etapas do ciclo
-      var idx = Math.floor(u / 3);
-      for (var si = 0; si < steps.length; si++) {
-        var pr = idx === 4 ? 1 - (u - 12) / 3 : (si < idx ? 1 : si === idx ? (u - si * 3) / 3 : 0);
-        steps[si].style.setProperty('--p', pr.toFixed(3));
-        steps[si].classList.toggle('is-on', si === idx);
+      // etapas do ciclo / capítulos da narrativa
+      if (story) {
+        var ci = Math.min(4, Math.floor(spT / 0.2 + 1e-6));
+        if (ci !== chIdx) {
+          chIdx = ci;
+          for (var c = 0; c < chapters.length; c++) {
+            chapters[c].classList.toggle('is-active', c === ci);
+            chapters[c].setAttribute('aria-hidden', c === ci ? 'false' : 'true');
+          }
+        }
+        for (var si = 0; si < steps.length; si++) {
+          var pr = clamp((sp - si * 0.2) / 0.2, 0, 1);
+          steps[si].style.setProperty('--p', pr.toFixed(3));
+          steps[si].classList.toggle('is-on', si === ci);
+          steps[si].classList.toggle('is-done', pr >= 1);
+        }
+        root.classList.toggle('is-scrolled', spT > 0.03);
+      } else {
+        var idx = Math.floor(u / 3);
+        for (var si2 = 0; si2 < steps.length; si2++) {
+          var pr2 = idx === 4 ? 1 - (u - 12) / 3 : (si2 < idx ? 1 : si2 === idx ? (u - si2 * 3) / 3 : 0);
+          steps[si2].style.setProperty('--p', pr2.toFixed(3));
+          steps[si2].classList.toggle('is-on', si2 === idx);
+        }
       }
 
       // parallax do palco (mouse + scroll)
-      stage.style.transform = 'translate3d(' + (m.x * 10).toFixed(1) + 'px,' + (m.y * 8 + (window.innerWidth > 900 ? scr * H * 0.16 : 0)).toFixed(1) + 'px,0)';
+      stage.style.transform = 'translate3d(' + (m.x * 10).toFixed(1) + 'px,' + (m.y * 8 + (window.innerWidth > 900 && !story ? scr * H * 0.16 : 0)).toFixed(1) + 'px,0)';
     }
 
     function loop(now) {
@@ -286,6 +326,10 @@
     // ---- título: as letras ondulam como uma onda sonora quando a página rola ----
     var chars = [], tE = 0, tPh = 0, tRaf = 0, lastY = window.pageYOffset, splitting = false;
     function splitTitle() {
+      titles.forEach(splitOne);
+      chars = [].slice.call(root.querySelectorAll('.omh__ttl .omh__c'));
+    }
+    function splitOne(title) {
       if (!title || reduce || title.querySelector('.omh__c')) return;
       splitting = true;
       title.setAttribute('aria-label', (title.innerText || title.textContent).replace(/\s+/g, ' ').trim());
@@ -307,7 +351,6 @@
           } else if (n.nodeType === 1 && n.tagName !== 'BR') walk(n);
         });
       })(title);
-      chars = [].slice.call(title.querySelectorAll('.omh__c'));
       splitting = false;
     }
     function tTick() {
@@ -322,14 +365,14 @@
     }
     function onScrollTitle() {
       var y = window.pageYOffset, dy = y - lastY; lastY = y;
-      if (!chars.length || reduce || scrollK >= 1) return;
+      if (!chars.length || reduce || (!story && scrollK >= 1)) return;
       tE = Math.min(1, tE + Math.abs(dy) * 0.012); tPh += dy * 0.04;
       if (!tRaf) tRaf = requestAnimationFrame(tTick);
     }
-    if (title && 'MutationObserver' in window) {
+    if (titles.length && 'MutationObserver' in window) {
       // se o texto mudar (troca de idioma), divide de novo em letras
-      var mo = new MutationObserver(function () { if (!splitting) splitTitle(); chars = [].slice.call(title.querySelectorAll('.omh__c')); });
-      mo.observe(title, { childList: true });
+      var mo = new MutationObserver(function () { if (!splitting) splitTitle(); });
+      titles.forEach(function (t) { mo.observe(t, { childList: true }); });
     }
     splitTitle();
     window.addEventListener('scroll', onScrollTitle, { passive: true });
@@ -356,7 +399,7 @@
     function buildGlass() {
       if (!gl || !tpl || !tpl.content) return;
       gl.innerHTML = ''; Os = [];
-      var r = root.getBoundingClientRect(); GW = r.width; GH = r.height;
+      var r = pin.getBoundingClientRect(); GW = r.width; GH = r.height;
       var n = cfg.glass[window.innerWidth <= 600 ? 'mobile' : window.innerWidth <= 1100 ? 'tablet' : 'desktop'];
       for (var i = 0; i < n; i++) {
         var el = tpl.content.firstElementChild.cloneNode(true); gl.appendChild(el);
@@ -407,7 +450,7 @@
     function glassBumps() {
       var out = [];
       if (!Os.length) return out;
-      var rr = root.getBoundingClientRect(), sr = stage.getBoundingClientRect(), offX = sr.left - rr.left, offY = sr.top - rr.top;
+      var rr = pin.getBoundingClientRect(), sr = stage.getBoundingClientRect(), offX = sr.left - rr.left, offY = sr.top - rr.top;
       for (var i = 0; i < Os.length; i++) {
         var o = Os[i], s = (o.x - offX - x0) / (x1 - x0), dy = (o.y - offY - H * 0.5) / (H * 0.3);
         if (s > -0.1 && s < 1.1) out.push([s, 0.45 * Math.exp(-dy * dy) * (1 + Math.abs(o.wob) * 3), 0.05 + o.w / (x1 - x0) * 0.6]);
@@ -425,12 +468,12 @@
         if (reduce) return;
         o.drag = true; moved = 0; o.el.classList.add('is-drag');
         try { o.el.setPointerCapture(e.pointerId); } catch (_) {}
-        var r = root.getBoundingClientRect(); sx = e.clientX - r.left - o.x; sy = e.clientY - r.top - o.y;
+        var r = pin.getBoundingClientRect(); sx = e.clientX - r.left - o.x; sy = e.clientY - r.top - o.y;
         lx = e.clientX; ly = e.clientY; lt = performance.now(); o.vx = 0; o.vy = 0; o.wv += 2.5;
       });
       o.el.addEventListener('pointermove', function (e) {
         if (!o.drag) return;
-        var r = root.getBoundingClientRect(), now = performance.now(), dtm = Math.max(8, now - lt) / 1000;
+        var r = pin.getBoundingClientRect(), now = performance.now(), dtm = Math.max(8, now - lt) / 1000;
         o.vx = o.vx * 0.5 + (e.clientX - lx) / dtm * 0.5; o.vy = o.vy * 0.5 + (e.clientY - ly) / dtm * 0.5;
         moved += Math.abs(e.clientX - lx) + Math.abs(e.clientY - ly);
         lx = e.clientX; ly = e.clientY; lt = now;
@@ -444,7 +487,7 @@
         if (Math.abs(o.vx) > 60) o.bvx = Math.sign(o.vx) * Math.abs(o.bvx);
         if (moved < 6) {                                          // clique: o O pulsa e manda uma onda
           o.wv += 5;
-          var rr = root.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+          var rr = pin.getBoundingClientRect(), sr = stage.getBoundingClientRect();
           kicks.push([(o.x - (sr.left - rr.left) - x0) / (x1 - x0), 1.4]);
         }
       }
@@ -452,13 +495,13 @@
       o.el.addEventListener('pointercancel', release);
     }
     root.addEventListener('pointermove', function (e) {
-      var r = root.getBoundingClientRect(); ptr.x = e.clientX - r.left; ptr.y = e.clientY - r.top; ptr.in = e.pointerType !== 'touch';
+      var r = pin.getBoundingClientRect(); ptr.x = e.clientX - r.left; ptr.y = e.clientY - r.top; ptr.in = e.pointerType !== 'touch';
     }, { passive: true });
     root.addEventListener('pointerleave', function () { ptr.in = false; });
     // ao rolar: os Os ganham impulso, giram, esticam, balançam e mandam pulsos pela onda
     window.addEventListener('scroll', function () {
       var y = window.pageYOffset, dy = y - sLast; sLast = y;
-      var rr = root.getBoundingClientRect(); sY = clamp(-rr.top, 0, rr.height);
+      var rr = root.getBoundingClientRect(); sY = story ? spT * 260 : clamp(-rr.top, 0, rr.height);
       if (reduce || paused || !Os.length || rr.bottom < 0) { placeAll(); return; }
       var k = clamp(dy, -60, 60) * cfg.glassScroll;
       for (var i = 0; i < Os.length; i++) {
@@ -478,7 +521,7 @@
     buildGlass();
     var lastGW = window.innerWidth;
     window.addEventListener('resize', function () {
-      var r = root.getBoundingClientRect(); GW = r.width; GH = r.height;
+      var r = pin.getBoundingClientRect(); GW = r.width; GH = r.height;
       if ((lastGW > 1100) !== (window.innerWidth > 1100) || (lastGW > 600) !== (window.innerWidth > 600)) buildGlass();
       lastGW = window.innerWidth;
     });
@@ -496,8 +539,22 @@
     }
     function onScroll() {
       var r = root.getBoundingClientRect();
-      scrollK = clamp(-r.top / Math.max(1, r.height), 0, 1);
+      if (story) {
+        var top = parseFloat(getComputedStyle(pin).top) || 0, len = r.height - pin.offsetHeight;
+        spT = len > 0 ? clamp((top - r.top) / len, 0, 1) : 1;
+        scrollK = 0;
+        if (!raf) frame(0);
+      } else scrollK = clamp(-r.top / Math.max(1, r.height), 0, 1);
     }
+    // clicar numa etapa leva até o capítulo
+    steps.forEach(function (li, i) {
+      var b = li.querySelector('button'); if (!b || !story) return;
+      b.addEventListener('click', function () {
+        var r = root.getBoundingClientRect(), len = r.height - pin.offsetHeight;
+        var top = parseFloat(getComputedStyle(pin).top) || 0;
+        window.scrollTo({ top: window.pageYOffset + r.top - top + len * (i * 0.2 + 0.1), behavior: reduce ? 'auto' : 'smooth' });
+      });
+    });
     window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
     if (btn) btn.addEventListener('click', function () {
@@ -531,6 +588,7 @@
         var v = d['omh' + k.charAt(0).toUpperCase() + k.slice(1)];
         if (v !== undefined && v !== '' && !isNaN(+v)) c[k] = +v;
       });
+      if (d.omhStory === 'false') c.story = false;
       root.setAttribute('data-omh-ready', '');
       Hero(root, c);
     });

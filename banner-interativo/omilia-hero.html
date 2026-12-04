@@ -1,4 +1,5 @@
-<section class="omh" id="inicio" aria-labelledby="omh-title" data-omh>
+<section class="omh omh--story" id="inicio" aria-labelledby="omh-title" data-omh>
+ <div class="omh__pin">
   <div class="omh__bg" aria-hidden="true"></div>
   <div class="omh__stage" aria-hidden="true">
     <img class="omh__fallback" src="assets/soundwave.svg" alt="" width="3662" height="1350" decoding="async">
@@ -22,14 +23,21 @@
   <div class="omh__inner">
     <div class="omh__copy">
       <p class="omh__eyebrow"><span></span>SELF-LEARNING AGENTIC CX</p>
-      <h1 class="omh__title" id="omh-title">Cada conversa.<br>Mais inteligência.<br><strong>Melhores experiências.</strong></h1>
-      <p class="omh__desc">Inteligência artificial que compreende, resolve e aprende com cada interação, transformando a experiência do cliente.</p>
+      <div class="omh__chapters">
+        <div class="omh__ch is-active" data-ch="0"><p class="omh__ttl omh__title">Toda conversa<br>começa com uma<br><strong>escuta atenta.</strong></p><p class="omh__desc">A Omilia ouve cada cliente com naturalidade, por voz ou canais digitais, em tempo real.</p></div>
+        <div class="omh__ch" data-ch="1"><p class="omh__ttl omh__title">Cada palavra<br>vira <strong>compreensão.</strong></p><p class="omh__desc">Linguagem natural, contexto e intenção: a IA entende o que o cliente realmente precisa.</p></div>
+        <div class="omh__ch" data-ch="2"><p class="omh__ttl omh__title">Da intenção<br>à <strong>resolução.</strong></p><p class="omh__desc">Agentes de voz, chat, autenticação e o CoPilot dos atendentes agem integrados aos seus sistemas.</p></div>
+        <div class="omh__ch" data-ch="3"><p class="omh__ttl omh__title">E aprende com<br><strong>cada interação.</strong></p><p class="omh__desc">Conversas reais viram melhorias contínuas, validadas pela sua operação.</p></div>
+        <div class="omh__ch" data-ch="4"><h1 class="omh__ttl omh__title" id="omh-title">Cada conversa.<br>Mais inteligência.<br><strong>Melhores experiências.</strong></h1><p class="omh__desc">Inteligência artificial que compreende, resolve e aprende com cada interação, transformando a experiência do cliente.</p></div>
+      </div>
       <div class="omh__actions">
         <a class="omh__btn omh__btn--primary demo-link" href="#contato">Agende uma demonstração</a>
         <a class="omh__btn omh__btn--ghost" href="#plataforma">Conheça nossa plataforma <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       </div>
     </div>
   </div>
-  <ol class="omh__steps" aria-hidden="true"><li>Escutar</li><li>Compreender</li><li>Resolver</li><li>Aprender</li></ol>
+  <ol class="omh__steps"><li><button type="button" data-go="0">Escutar</button></li><li><button type="button" data-go="1">Compreender</button></li><li><button type="button" data-go="2">Resolver</button></li><li><button type="button" data-go="3">Aprender</button></li></ol>
+  <div class="omh__hint" aria-hidden="true"><span>Role para descobrir</span><i></i></div>
   <button class="omh__toggle" type="button" aria-pressed="false" aria-label="Pausar animação"><svg class="omh__pause" viewBox="0 0 14 14"><rect x="2" y="1" width="3.5" height="12" rx="1"/><rect x="8.5" y="1" width="3.5" height="12" rx="1"/></svg><svg class="omh__play" viewBox="0 0 14 14"><path d="M3 1.5v11l9.5-5.5z"/></svg></button>
+ </div>
 </section>

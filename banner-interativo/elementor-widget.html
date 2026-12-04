@@ -10,10 +10,24 @@
    Tipografia: Roboto 400 / 700
    ========================================================================== */
 .omh{--omh-blueberry:#402684;--omh-deep:#302760;--omh-grape:#5c3694;--omh-raspberry:#F23D7E;--omh-mint:#55FFC6;--omh-white:#fff;--omh-ease:cubic-bezier(.22,1,.36,1);
-  position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;
+  position:relative;display:block;color:var(--omh-white);font-family:Roboto,Arial,sans-serif;font-weight:400;background:#302760}
+.omh__pin{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;
   min-height:clamp(620px,calc(100vh - var(--hdr,100px)),980px);min-height:clamp(620px,calc(100svh - var(--hdr,100px)),980px);
-  color:var(--omh-white);font-family:Roboto,Arial,sans-serif;font-weight:400;
   background:linear-gradient(118deg,#302760 0%,#3f3282 38%,#4f3490 58%,#5c3694 74%,#85398a 90%,#a53b83 100%)}
+/* narrativa guiada pela rolagem: o banner fica fixo enquanto a página rola pelos capítulos */
+.omh--story{height:calc(100vh - var(--hdr,100px) + 300vh);height:calc(100svh - var(--hdr,100px) + 300vh)}
+.omh--story .omh__pin{position:sticky;top:var(--hdr,100px);min-height:0;height:calc(100vh - var(--hdr,100px));height:calc(100svh - var(--hdr,100px))}
+.omh__chapters{display:grid}
+.omh__ch{grid-area:1/1;opacity:0;visibility:hidden;transform:translateY(22px);filter:blur(8px);
+  transition:opacity .55s var(--omh-ease),transform .9s var(--omh-ease),filter .6s var(--omh-ease),visibility 0s linear .6s}
+.omh__ch.is-active{opacity:1;visibility:visible;transform:none;filter:none;transition-delay:.08s,.08s,.08s,0s}
+.omh:not(.omh--story) .omh__ch{display:none}
+.omh:not(.omh--story) .omh__ch[data-ch="4"]{display:block;opacity:1;visibility:visible;transform:none;filter:none}
+.omh__hint{position:absolute;left:50%;bottom:26px;z-index:4;display:flex;flex-direction:column;align-items:center;gap:10px;transform:translateX(-50%);
+  font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.72);transition:opacity .5s;pointer-events:none}
+.omh__hint i{display:block;width:1px;height:38px;background:linear-gradient(#fff,rgba(255,255,255,0));transform-origin:top;animation:omhHint 1.8s var(--omh-ease) infinite}
+@keyframes omhHint{0%{transform:scaleY(0)}60%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);opacity:0}}
+.omh.is-scrolled .omh__hint,.omh:not(.omh--story) .omh__hint{opacity:0}
 .omh *,.omh *::before,.omh *::after{box-sizing:border-box}
 .omh__bg{position:absolute;inset:0;z-index:0;pointer-events:none;
   background:radial-gradient(60% 70% at 78% 52%,rgba(242,61,126,.20),transparent 70%),radial-gradient(45% 60% at 12% 30%,rgba(48,39,96,.85),transparent 75%)}
@@ -43,6 +57,10 @@
 /* ---- etapas do ciclo ---- */
 .omh__steps{position:absolute;right:max(5%,24px);bottom:34px;z-index:4;display:flex;gap:22px;margin:0;padding:0;list-style:none;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.42)}
 .omh__steps li{position:relative;padding-top:10px;transition:color .6s var(--omh-ease)}
+.omh__steps button{all:unset;cursor:pointer;display:block;padding:2px 0;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;transition:color .3s}
+.omh__steps button:hover{color:#fff}
+.omh__steps button:focus-visible{outline:2px solid var(--omh-mint);outline-offset:4px}
+.omh__steps li.is-done{color:rgba(255,255,255,.75)}
 .omh__steps li::before{content:"";position:absolute;left:0;top:0;width:100%;height:1px;background:rgba(255,255,255,.18)}
 .omh__steps li::after{content:"";position:absolute;left:0;top:0;height:1px;width:calc(var(--p,0)*100%);background:var(--omh-raspberry)}
 .omh__steps li.is-on{color:#fff}
@@ -57,7 +75,7 @@
 .omh__title{text-shadow:0 2px 28px rgba(24,14,60,.45)}
 .omh__w{display:inline-block;white-space:nowrap}
 .omh__c{display:inline-block;will-change:transform}
-.omh__desc{max-width:500px;margin:0 0 38px;font-size:clamp(16px,1.2vw,19px);line-height:1.6;color:rgba(255,255,255,.88)}
+.omh__desc{max-width:520px;margin:0 0 38px;font-size:clamp(16px,1.2vw,19px);line-height:1.6;color:rgba(255,255,255,.88)}
 .omh__actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
 .omh__btn{position:relative;display:inline-flex;align-items:center;gap:10px;min-height:50px;padding:15px 26px;border-radius:4px;
   font:700 14px/1.2 Roboto,Arial,sans-serif;text-decoration:none;cursor:pointer;overflow:hidden;
@@ -102,7 +120,9 @@
   .omh__copy{max-width:500px}
 }
 @media (max-width:900px){
-  .omh{flex-direction:column;align-items:stretch;min-height:0}
+  .omh__pin{flex-direction:column;align-items:stretch;min-height:0}
+  .omh--story .omh__stage{flex:1 1 auto;height:auto;min-height:170px}
+  .omh__hint{display:none}
   .omh__bg::after{background:linear-gradient(180deg,rgba(40,31,86,.7) 0%,rgba(40,31,86,.2) 55%,transparent 80%)}
   .omh__inner{padding:56px 6% 12px}
   .omh__copy{max-width:640px}
@@ -112,11 +132,12 @@
   .omh__toggle{left:auto;right:6%;bottom:auto;top:calc(100% - 78px)}
 }
 @media (max-width:600px){
-  .omh__inner{padding:44px 6% 4px}
+  .omh__inner{padding:28px 6% 0}
+  .omh__actions{flex-direction:row!important;flex-wrap:wrap;gap:10px}
+  .omh__btn{min-height:44px;padding:12px 16px;font-size:13px;flex:1 1 auto}
   .omh__eyebrow{font-size:11px;margin-bottom:20px}
-  .omh__title{font-size:clamp(34px,10vw,44px);margin-bottom:20px}
-  .omh__desc{font-size:16px;margin-bottom:28px}
-  .omh__actions{flex-direction:column;align-items:stretch}
+  .omh__title{font-size:clamp(28px,8.4vw,38px);margin-bottom:14px}
+  .omh__desc{font-size:15px;margin-bottom:18px}
   .omh__btn{justify-content:center}
   .omh__flow{font-size:11px;padding:5px 10px 5px 5px;gap:7px}
   .omh__ico{width:22px;height:22px}
@@ -128,7 +149,8 @@
 }
 
 </style>
-<section class="omh" id="inicio" aria-labelledby="omh-title" data-omh>
+<section class="omh omh--story" id="inicio" aria-labelledby="omh-title" data-omh>
+ <div class="omh__pin">
   <div class="omh__bg" aria-hidden="true"></div>
   <div class="omh__stage" aria-hidden="true">
     <img class="omh__fallback" src="URL-DA-SOUNDWAVE" alt="" width="3662" height="1350" decoding="async">
@@ -152,16 +174,23 @@
   <div class="omh__inner">
     <div class="omh__copy">
       <p class="omh__eyebrow"><span></span>SELF-LEARNING AGENTIC CX</p>
-      <h1 class="omh__title" id="omh-title">Cada conversa.<br>Mais inteligência.<br><strong>Melhores experiências.</strong></h1>
-      <p class="omh__desc">Inteligência artificial que compreende, resolve e aprende com cada interação, transformando a experiência do cliente.</p>
+      <div class="omh__chapters">
+        <div class="omh__ch is-active" data-ch="0"><p class="omh__ttl omh__title">Toda conversa<br>começa com uma<br><strong>escuta atenta.</strong></p><p class="omh__desc">A Omilia ouve cada cliente com naturalidade, por voz ou canais digitais, em tempo real.</p></div>
+        <div class="omh__ch" data-ch="1"><p class="omh__ttl omh__title">Cada palavra<br>vira <strong>compreensão.</strong></p><p class="omh__desc">Linguagem natural, contexto e intenção: a IA entende o que o cliente realmente precisa.</p></div>
+        <div class="omh__ch" data-ch="2"><p class="omh__ttl omh__title">Da intenção<br>à <strong>resolução.</strong></p><p class="omh__desc">Agentes de voz, chat, autenticação e o CoPilot dos atendentes agem integrados aos seus sistemas.</p></div>
+        <div class="omh__ch" data-ch="3"><p class="omh__ttl omh__title">E aprende com<br><strong>cada interação.</strong></p><p class="omh__desc">Conversas reais viram melhorias contínuas, validadas pela sua operação.</p></div>
+        <div class="omh__ch" data-ch="4"><h1 class="omh__ttl omh__title" id="omh-title">Cada conversa.<br>Mais inteligência.<br><strong>Melhores experiências.</strong></h1><p class="omh__desc">Inteligência artificial que compreende, resolve e aprende com cada interação, transformando a experiência do cliente.</p></div>
+      </div>
       <div class="omh__actions">
         <a class="omh__btn omh__btn--primary demo-link" href="#contato">Agende uma demonstração</a>
         <a class="omh__btn omh__btn--ghost" href="#plataforma">Conheça nossa plataforma <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       </div>
     </div>
   </div>
-  <ol class="omh__steps" aria-hidden="true"><li>Escutar</li><li>Compreender</li><li>Resolver</li><li>Aprender</li></ol>
+  <ol class="omh__steps"><li><button type="button" data-go="0">Escutar</button></li><li><button type="button" data-go="1">Compreender</button></li><li><button type="button" data-go="2">Resolver</button></li><li><button type="button" data-go="3">Aprender</button></li></ol>
+  <div class="omh__hint" aria-hidden="true"><span>Role para descobrir</span><i></i></div>
   <button class="omh__toggle" type="button" aria-pressed="false" aria-label="Pausar animação"><svg class="omh__pause" viewBox="0 0 14 14"><rect x="2" y="1" width="3.5" height="12" rx="1"/><rect x="8.5" y="1" width="3.5" height="12" rx="1"/></svg><svg class="omh__play" viewBox="0 0 14 14"><path d="M3 1.5v11l9.5-5.5z"/></svg></button>
+ </div>
 </section>
 
 <script>
@@ -190,7 +219,8 @@
     glass: { desktop: 5, tablet: 4, mobile: 3 },        // Os de vidro líquido
     glassSize: [300, 640],  // altura mínima e máxima de cada O, em px (desktop)
     glassSpeed: 1,          // deriva lenta quando a página está parada
-    glassScroll: 1          // força dos efeitos dos Os ao rolar a página
+    glassScroll: 1,         // força dos efeitos dos Os ao rolar a página
+    story: true             // narrativa guiada pela rolagem (Escutar → Compreender → Resolver → Aprender)
   };
 
   var TAU = Math.PI * 2;
@@ -218,7 +248,26 @@
     };
   }
 
+  // Fases da narrativa, a partir do progresso da rolagem p (0 a 1) e do tempo t (para o movimento orgânico)
+  // 0–0.2 Escutar · 0.2–0.4 Compreender · 0.4–0.6 Resolver · 0.6–0.8 Aprender · 0.8–1 mensagem principal
+  function storyPhases(p, t) {
+    return {
+      amp: 0.6 + 0.4 * ss(0.2, 0.36, p),
+      line: 0.03 + 0.97 * ss(0.05, 0.32, p),                    // de linha reta a gráfico
+      L: 1 - ss(0.16, 0.26, p), xf: ((t * 0.3) % 1.4) - 0.2,     // escuta: pulsos percorrendo a linha
+      N: ss(0.21, 0.32, p) - ss(0.44, 0.52, p),
+      B: ss(0.42, 0.53, p) - ss(0.62, 0.7, p),
+      R: ss(0.6, 0.64, p) * (1 - ss(0.78, 0.84, p)), xr: -0.12 + 1.24 * ss(0.62, 0.8, p),
+      O: ss(0.64, 0.8, p)
+    };
+  }
+
   function Hero(root, cfg) {
+    var story = cfg.story && root.classList.contains('omh--story');
+    if (!story) root.classList.remove('omh--story');
+    var pin = root.querySelector('.omh__pin') || root;
+    var chapters = [].slice.call(root.querySelectorAll('.omh__ch'));
+    var sp = 0, spT = 0, chIdx = -1;
     var stage = root.querySelector('.omh__stage');
     var cv = root.querySelector('.omh__canvas');
     var ctx = cv && cv.getContext && cv.getContext('2d');
@@ -226,7 +275,7 @@
     var flows = [].slice.call(root.querySelectorAll('.omh__flow'));
     var steps = [].slice.call(root.querySelectorAll('.omh__steps li'));
     var btn = root.querySelector('.omh__toggle');
-    var title = root.querySelector('.omh__title');
+    var titles = [].slice.call(root.querySelectorAll('.omh__ttl'));
     var mq = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 
     var fq = 1, intro = 0, W = 1, H = 1, dpr = 1, mode = 'desktop', nLines = 0, parts = [], grad = null, x0 = 0, x1 = 1, step = 3;
@@ -258,7 +307,8 @@
     function frame(dt) {
       var cyc = cfg.cycle, tc = ((clock % cyc) + cyc) % cyc;
       var u = reduce ? cfg.staticAt : tc / cyc * 15, tau = TAU * u / 15;
-      var S = phases(u);
+      if (story) { sp = reduce ? spT : sp + (spT - sp) * Math.min(1, dt * 5 || 1); tau = TAU * tc / cyc; }
+      var S = story ? storyPhases(sp, clock) : phases(u);
       glassStep(dt);
       bumps = glassBumps();
       var k = Math.min(1, dt * 4);
@@ -266,7 +316,7 @@
       var scr = cfg.scroll ? scrollK : 0;
       // abertura: uma linha reta se estende do centro e depois ganha amplitude
       var iL = reduce ? 1 : 1 - Math.pow(1 - ss(0, 1.3, intro), 3), iA = reduce ? 1 : ss(0.8, 2.9, intro);
-      var A = cfg.amplitude * S.amp * (1 - 0.62 * scr) * iA;
+      var A = cfg.amplitude * S.amp * (1 - 0.62 * scr) * iA * (S.line === undefined ? 1 : S.line);
       var mid = H * 0.5 + m.y * H * 0.03;
       var span = x1 - x0, ab = H * 0.3 * A, ar = H * 0.2 * A;
       var maxW = 0; flowW.forEach(function (w) { if (w > maxW) maxW = w; });
@@ -291,7 +341,8 @@
         var e = E(s) * maskL(s) * mouseG(s) * under(s) * (1 - S.B * ss(sBold - 0.1, sBold, s));
         var y = 0.6 * Math.sin(TAU * 15 * fq * s - 3 * tau) + 0.4 * Math.sin(TAU * 6.5 * fq * s + 2 * tau + 1.1);
         y += S.L * 0.3 * ss(S.xf - 0.25, S.xf, s) * (1 - ss(S.xf, S.xf + 0.05, s)) * Math.sin(TAU * 34 * fq * s - 9 * tau);
-        return base(s) + ab * e * y;
+        var lv = S.line === undefined ? 0 : S.L * H * 0.07 * env(s) * ss(S.xf - 0.16, S.xf, s) * (1 - ss(S.xf, S.xf + 0.025, s)) * Math.sin(TAU * 30 * fq * s - 10 * tau);
+        return base(s) + ab * e * y + lv;
       }
       function ribbon(s, z) {
         var e = (E(s) * 0.9 + 0.1 * env(s)) * maskL(s) * mouseG(s) * under(s);
@@ -421,16 +472,34 @@
         } else el.style.opacity = '0';
       }
 
-      // etapas do ciclo
-      var idx = Math.floor(u / 3);
-      for (var si = 0; si < steps.length; si++) {
-        var pr = idx === 4 ? 1 - (u - 12) / 3 : (si < idx ? 1 : si === idx ? (u - si * 3) / 3 : 0);
-        steps[si].style.setProperty('--p', pr.toFixed(3));
-        steps[si].classList.toggle('is-on', si === idx);
+      // etapas do ciclo / capítulos da narrativa
+      if (story) {
+        var ci = Math.min(4, Math.floor(spT / 0.2 + 1e-6));
+        if (ci !== chIdx) {
+          chIdx = ci;
+          for (var c = 0; c < chapters.length; c++) {
+            chapters[c].classList.toggle('is-active', c === ci);
+            chapters[c].setAttribute('aria-hidden', c === ci ? 'false' : 'true');
+          }
+        }
+        for (var si = 0; si < steps.length; si++) {
+          var pr = clamp((sp - si * 0.2) / 0.2, 0, 1);
+          steps[si].style.setProperty('--p', pr.toFixed(3));
+          steps[si].classList.toggle('is-on', si === ci);
+          steps[si].classList.toggle('is-done', pr >= 1);
+        }
+        root.classList.toggle('is-scrolled', spT > 0.03);
+      } else {
+        var idx = Math.floor(u / 3);
+        for (var si2 = 0; si2 < steps.length; si2++) {
+          var pr2 = idx === 4 ? 1 - (u - 12) / 3 : (si2 < idx ? 1 : si2 === idx ? (u - si2 * 3) / 3 : 0);
+          steps[si2].style.setProperty('--p', pr2.toFixed(3));
+          steps[si2].classList.toggle('is-on', si2 === idx);
+        }
       }
 
       // parallax do palco (mouse + scroll)
-      stage.style.transform = 'translate3d(' + (m.x * 10).toFixed(1) + 'px,' + (m.y * 8 + (window.innerWidth > 900 ? scr * H * 0.16 : 0)).toFixed(1) + 'px,0)';
+      stage.style.transform = 'translate3d(' + (m.x * 10).toFixed(1) + 'px,' + (m.y * 8 + (window.innerWidth > 900 && !story ? scr * H * 0.16 : 0)).toFixed(1) + 'px,0)';
     }
 
     function loop(now) {
@@ -453,6 +522,10 @@
     // ---- título: as letras ondulam como uma onda sonora quando a página rola ----
     var chars = [], tE = 0, tPh = 0, tRaf = 0, lastY = window.pageYOffset, splitting = false;
     function splitTitle() {
+      titles.forEach(splitOne);
+      chars = [].slice.call(root.querySelectorAll('.omh__ttl .omh__c'));
+    }
+    function splitOne(title) {
       if (!title || reduce || title.querySelector('.omh__c')) return;
       splitting = true;
       title.setAttribute('aria-label', (title.innerText || title.textContent).replace(/\s+/g, ' ').trim());
@@ -474,7 +547,6 @@
           } else if (n.nodeType === 1 && n.tagName !== 'BR') walk(n);
         });
       })(title);
-      chars = [].slice.call(title.querySelectorAll('.omh__c'));
       splitting = false;
     }
     function tTick() {
@@ -489,14 +561,14 @@
     }
     function onScrollTitle() {
       var y = window.pageYOffset, dy = y - lastY; lastY = y;
-      if (!chars.length || reduce || scrollK >= 1) return;
+      if (!chars.length || reduce || (!story && scrollK >= 1)) return;
       tE = Math.min(1, tE + Math.abs(dy) * 0.012); tPh += dy * 0.04;
       if (!tRaf) tRaf = requestAnimationFrame(tTick);
     }
-    if (title && 'MutationObserver' in window) {
+    if (titles.length && 'MutationObserver' in window) {
       // se o texto mudar (troca de idioma), divide de novo em letras
-      var mo = new MutationObserver(function () { if (!splitting) splitTitle(); chars = [].slice.call(title.querySelectorAll('.omh__c')); });
-      mo.observe(title, { childList: true });
+      var mo = new MutationObserver(function () { if (!splitting) splitTitle(); });
+      titles.forEach(function (t) { mo.observe(t, { childList: true }); });
     }
     splitTitle();
     window.addEventListener('scroll', onScrollTitle, { passive: true });
@@ -523,7 +595,7 @@
     function buildGlass() {
       if (!gl || !tpl || !tpl.content) return;
       gl.innerHTML = ''; Os = [];
-      var r = root.getBoundingClientRect(); GW = r.width; GH = r.height;
+      var r = pin.getBoundingClientRect(); GW = r.width; GH = r.height;
       var n = cfg.glass[window.innerWidth <= 600 ? 'mobile' : window.innerWidth <= 1100 ? 'tablet' : 'desktop'];
       for (var i = 0; i < n; i++) {
         var el = tpl.content.firstElementChild.cloneNode(true); gl.appendChild(el);
@@ -574,7 +646,7 @@
     function glassBumps() {
       var out = [];
       if (!Os.length) return out;
-      var rr = root.getBoundingClientRect(), sr = stage.getBoundingClientRect(), offX = sr.left - rr.left, offY = sr.top - rr.top;
+      var rr = pin.getBoundingClientRect(), sr = stage.getBoundingClientRect(), offX = sr.left - rr.left, offY = sr.top - rr.top;
       for (var i = 0; i < Os.length; i++) {
         var o = Os[i], s = (o.x - offX - x0) / (x1 - x0), dy = (o.y - offY - H * 0.5) / (H * 0.3);
         if (s > -0.1 && s < 1.1) out.push([s, 0.45 * Math.exp(-dy * dy) * (1 + Math.abs(o.wob) * 3), 0.05 + o.w / (x1 - x0) * 0.6]);
@@ -592,12 +664,12 @@
         if (reduce) return;
         o.drag = true; moved = 0; o.el.classList.add('is-drag');
         try { o.el.setPointerCapture(e.pointerId); } catch (_) {}
-        var r = root.getBoundingClientRect(); sx = e.clientX - r.left - o.x; sy = e.clientY - r.top - o.y;
+        var r = pin.getBoundingClientRect(); sx = e.clientX - r.left - o.x; sy = e.clientY - r.top - o.y;
         lx = e.clientX; ly = e.clientY; lt = performance.now(); o.vx = 0; o.vy = 0; o.wv += 2.5;
       });
       o.el.addEventListener('pointermove', function (e) {
         if (!o.drag) return;
-        var r = root.getBoundingClientRect(), now = performance.now(), dtm = Math.max(8, now - lt) / 1000;
+        var r = pin.getBoundingClientRect(), now = performance.now(), dtm = Math.max(8, now - lt) / 1000;
         o.vx = o.vx * 0.5 + (e.clientX - lx) / dtm * 0.5; o.vy = o.vy * 0.5 + (e.clientY - ly) / dtm * 0.5;
         moved += Math.abs(e.clientX - lx) + Math.abs(e.clientY - ly);
         lx = e.clientX; ly = e.clientY; lt = now;
@@ -611,7 +683,7 @@
         if (Math.abs(o.vx) > 60) o.bvx = Math.sign(o.vx) * Math.abs(o.bvx);
         if (moved < 6) {                                          // clique: o O pulsa e manda uma onda
           o.wv += 5;
-          var rr = root.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+          var rr = pin.getBoundingClientRect(), sr = stage.getBoundingClientRect();
           kicks.push([(o.x - (sr.left - rr.left) - x0) / (x1 - x0), 1.4]);
         }
       }
@@ -619,13 +691,13 @@
       o.el.addEventListener('pointercancel', release);
     }
     root.addEventListener('pointermove', function (e) {
-      var r = root.getBoundingClientRect(); ptr.x = e.clientX - r.left; ptr.y = e.clientY - r.top; ptr.in = e.pointerType !== 'touch';
+      var r = pin.getBoundingClientRect(); ptr.x = e.clientX - r.left; ptr.y = e.clientY - r.top; ptr.in = e.pointerType !== 'touch';
     }, { passive: true });
     root.addEventListener('pointerleave', function () { ptr.in = false; });
     // ao rolar: os Os ganham impulso, giram, esticam, balançam e mandam pulsos pela onda
     window.addEventListener('scroll', function () {
       var y = window.pageYOffset, dy = y - sLast; sLast = y;
-      var rr = root.getBoundingClientRect(); sY = clamp(-rr.top, 0, rr.height);
+      var rr = root.getBoundingClientRect(); sY = story ? spT * 260 : clamp(-rr.top, 0, rr.height);
       if (reduce || paused || !Os.length || rr.bottom < 0) { placeAll(); return; }
       var k = clamp(dy, -60, 60) * cfg.glassScroll;
       for (var i = 0; i < Os.length; i++) {
@@ -645,7 +717,7 @@
     buildGlass();
     var lastGW = window.innerWidth;
     window.addEventListener('resize', function () {
-      var r = root.getBoundingClientRect(); GW = r.width; GH = r.height;
+      var r = pin.getBoundingClientRect(); GW = r.width; GH = r.height;
       if ((lastGW > 1100) !== (window.innerWidth > 1100) || (lastGW > 600) !== (window.innerWidth > 600)) buildGlass();
       lastGW = window.innerWidth;
     });
@@ -663,8 +735,22 @@
     }
     function onScroll() {
       var r = root.getBoundingClientRect();
-      scrollK = clamp(-r.top / Math.max(1, r.height), 0, 1);
+      if (story) {
+        var top = parseFloat(getComputedStyle(pin).top) || 0, len = r.height - pin.offsetHeight;
+        spT = len > 0 ? clamp((top - r.top) / len, 0, 1) : 1;
+        scrollK = 0;
+        if (!raf) frame(0);
+      } else scrollK = clamp(-r.top / Math.max(1, r.height), 0, 1);
     }
+    // clicar numa etapa leva até o capítulo
+    steps.forEach(function (li, i) {
+      var b = li.querySelector('button'); if (!b || !story) return;
+      b.addEventListener('click', function () {
+        var r = root.getBoundingClientRect(), len = r.height - pin.offsetHeight;
+        var top = parseFloat(getComputedStyle(pin).top) || 0;
+        window.scrollTo({ top: window.pageYOffset + r.top - top + len * (i * 0.2 + 0.1), behavior: reduce ? 'auto' : 'smooth' });
+      });
+    });
     window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
     if (btn) btn.addEventListener('click', function () {
@@ -698,6 +784,7 @@
         var v = d['omh' + k.charAt(0).toUpperCase() + k.slice(1)];
         if (v !== undefined && v !== '' && !isNaN(+v)) c[k] = +v;
       });
+      if (d.omhStory === 'false') c.story = false;
       root.setAttribute('data-omh-ready', '');
       Hero(root, c);
     });

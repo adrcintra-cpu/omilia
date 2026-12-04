@@ -5,10 +5,24 @@
    Tipografia: Roboto 400 / 700
    ========================================================================== */
 .omh{--omh-blueberry:#402684;--omh-deep:#302760;--omh-grape:#5c3694;--omh-raspberry:#F23D7E;--omh-mint:#55FFC6;--omh-white:#fff;--omh-ease:cubic-bezier(.22,1,.36,1);
-  position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;
+  position:relative;display:block;color:var(--omh-white);font-family:Roboto,Arial,sans-serif;font-weight:400;background:#302760}
+.omh__pin{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;
   min-height:clamp(620px,calc(100vh - var(--hdr,100px)),980px);min-height:clamp(620px,calc(100svh - var(--hdr,100px)),980px);
-  color:var(--omh-white);font-family:Roboto,Arial,sans-serif;font-weight:400;
   background:linear-gradient(118deg,#302760 0%,#3f3282 38%,#4f3490 58%,#5c3694 74%,#85398a 90%,#a53b83 100%)}
+/* narrativa guiada pela rolagem: o banner fica fixo enquanto a página rola pelos capítulos */
+.omh--story{height:calc(100vh - var(--hdr,100px) + 300vh);height:calc(100svh - var(--hdr,100px) + 300vh)}
+.omh--story .omh__pin{position:sticky;top:var(--hdr,100px);min-height:0;height:calc(100vh - var(--hdr,100px));height:calc(100svh - var(--hdr,100px))}
+.omh__chapters{display:grid}
+.omh__ch{grid-area:1/1;opacity:0;visibility:hidden;transform:translateY(22px);filter:blur(8px);
+  transition:opacity .55s var(--omh-ease),transform .9s var(--omh-ease),filter .6s var(--omh-ease),visibility 0s linear .6s}
+.omh__ch.is-active{opacity:1;visibility:visible;transform:none;filter:none;transition-delay:.08s,.08s,.08s,0s}
+.omh:not(.omh--story) .omh__ch{display:none}
+.omh:not(.omh--story) .omh__ch[data-ch="4"]{display:block;opacity:1;visibility:visible;transform:none;filter:none}
+.omh__hint{position:absolute;left:50%;bottom:26px;z-index:4;display:flex;flex-direction:column;align-items:center;gap:10px;transform:translateX(-50%);
+  font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.72);transition:opacity .5s;pointer-events:none}
+.omh__hint i{display:block;width:1px;height:38px;background:linear-gradient(#fff,rgba(255,255,255,0));transform-origin:top;animation:omhHint 1.8s var(--omh-ease) infinite}
+@keyframes omhHint{0%{transform:scaleY(0)}60%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);opacity:0}}
+.omh.is-scrolled .omh__hint,.omh:not(.omh--story) .omh__hint{opacity:0}
 .omh *,.omh *::before,.omh *::after{box-sizing:border-box}
 .omh__bg{position:absolute;inset:0;z-index:0;pointer-events:none;
   background:radial-gradient(60% 70% at 78% 52%,rgba(242,61,126,.20),transparent 70%),radial-gradient(45% 60% at 12% 30%,rgba(48,39,96,.85),transparent 75%)}
@@ -38,6 +52,10 @@
 /* ---- etapas do ciclo ---- */
 .omh__steps{position:absolute;right:max(5%,24px);bottom:34px;z-index:4;display:flex;gap:22px;margin:0;padding:0;list-style:none;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.42)}
 .omh__steps li{position:relative;padding-top:10px;transition:color .6s var(--omh-ease)}
+.omh__steps button{all:unset;cursor:pointer;display:block;padding:2px 0;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;transition:color .3s}
+.omh__steps button:hover{color:#fff}
+.omh__steps button:focus-visible{outline:2px solid var(--omh-mint);outline-offset:4px}
+.omh__steps li.is-done{color:rgba(255,255,255,.75)}
 .omh__steps li::before{content:"";position:absolute;left:0;top:0;width:100%;height:1px;background:rgba(255,255,255,.18)}
 .omh__steps li::after{content:"";position:absolute;left:0;top:0;height:1px;width:calc(var(--p,0)*100%);background:var(--omh-raspberry)}
 .omh__steps li.is-on{color:#fff}
@@ -52,7 +70,7 @@
 .omh__title{text-shadow:0 2px 28px rgba(24,14,60,.45)}
 .omh__w{display:inline-block;white-space:nowrap}
 .omh__c{display:inline-block;will-change:transform}
-.omh__desc{max-width:500px;margin:0 0 38px;font-size:clamp(16px,1.2vw,19px);line-height:1.6;color:rgba(255,255,255,.88)}
+.omh__desc{max-width:520px;margin:0 0 38px;font-size:clamp(16px,1.2vw,19px);line-height:1.6;color:rgba(255,255,255,.88)}
 .omh__actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
 .omh__btn{position:relative;display:inline-flex;align-items:center;gap:10px;min-height:50px;padding:15px 26px;border-radius:4px;
   font:700 14px/1.2 Roboto,Arial,sans-serif;text-decoration:none;cursor:pointer;overflow:hidden;
@@ -97,7 +115,9 @@
   .omh__copy{max-width:500px}
 }
 @media (max-width:900px){
-  .omh{flex-direction:column;align-items:stretch;min-height:0}
+  .omh__pin{flex-direction:column;align-items:stretch;min-height:0}
+  .omh--story .omh__stage{flex:1 1 auto;height:auto;min-height:170px}
+  .omh__hint{display:none}
   .omh__bg::after{background:linear-gradient(180deg,rgba(40,31,86,.7) 0%,rgba(40,31,86,.2) 55%,transparent 80%)}
   .omh__inner{padding:56px 6% 12px}
   .omh__copy{max-width:640px}
@@ -107,11 +127,12 @@
   .omh__toggle{left:auto;right:6%;bottom:auto;top:calc(100% - 78px)}
 }
 @media (max-width:600px){
-  .omh__inner{padding:44px 6% 4px}
+  .omh__inner{padding:28px 6% 0}
+  .omh__actions{flex-direction:row!important;flex-wrap:wrap;gap:10px}
+  .omh__btn{min-height:44px;padding:12px 16px;font-size:13px;flex:1 1 auto}
   .omh__eyebrow{font-size:11px;margin-bottom:20px}
-  .omh__title{font-size:clamp(34px,10vw,44px);margin-bottom:20px}
-  .omh__desc{font-size:16px;margin-bottom:28px}
-  .omh__actions{flex-direction:column;align-items:stretch}
+  .omh__title{font-size:clamp(28px,8.4vw,38px);margin-bottom:14px}
+  .omh__desc{font-size:15px;margin-bottom:18px}
   .omh__btn{justify-content:center}
   .omh__flow{font-size:11px;padding:5px 10px 5px 5px;gap:7px}
   .omh__ico{width:22px;height:22px}

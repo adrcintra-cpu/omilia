@@ -51,9 +51,22 @@ Também dá para ajustar sem editar o arquivo:
 ```
 ou, antes do script: `<script>window.OMH_CONFIG = { cycle: 18, intensity: 0.9 };</script>`
 
+## Narrativa guiada pela rolagem (padrão)
+O banner fica fixo na tela enquanto a pessoa rola, e cada trecho da rolagem conta uma etapa:
+1. **Escutar:** a onda é uma linha reta; pulsos de "voz" percorrem a linha.
+2. **Compreender:** a linha vira gráfico e surgem os pontos de conexão.
+3. **Resolver:** a onda se divide nos fluxos Voice Agents, Chat Agents, Authentication Agents e CSR CoPilot.
+4. **Aprender:** os fluxos se juntam e uma luz percorre a estrutura.
+5. **Mensagem principal:** "Cada conversa. Mais inteligência. Melhores experiências."
+
+O título e o texto mudam a cada etapa, e os botões ficam sempre visíveis. As etapas no canto inferior são clicáveis
+e levam direto ao capítulo. A rolagem não é bloqueada nem controlada: o banner só acompanha a posição da página.
+A altura do trecho de rolagem fica em `.omh--story{height:…}` no CSS (padrão: 3 telas a mais que o banner).
+Para usar o banner sem narrativa (ciclo automático de 15 s), adicione `data-omh-story="false"` ao `<section>`.
+
 ## O que acontece
 - **Abertura:** a onda nasce como uma linha reta, que se estende a partir do centro e ganha amplitude.
-- **Ciclo de 15 s, sem corte:** 0–3 s Escutar · 3–6 s Compreender · 6–9 s Resolver (Voice Agents, Chat Agents, Authentication Agents, CSR CoPilot) · 9–12 s Aprender · 12–15 s Inteligência contínua.
+- **Modo sem narrativa — ciclo de 15 s, sem corte:** 0–3 s Escutar · 3–6 s Compreender · 6–9 s Resolver (Voice Agents, Chat Agents, Authentication Agents, CSR CoPilot) · 9–12 s Aprender · 12–15 s Inteligência contínua.
 - **Onda reta em toda a largura**, centralizada, mais suave atrás dos textos para mantê-los legíveis.
 - **Título:** ao rolar a página, as letras ondulam como uma onda sonora e voltam ao lugar quando a rolagem para.
 - **Mouse:** a onda cresce perto do cursor e as camadas fazem parallax. **Scroll:** a amplitude diminui ao descer.
