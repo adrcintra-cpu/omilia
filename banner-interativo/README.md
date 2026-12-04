@@ -53,7 +53,7 @@ ou, antes do script: `<script>window.OMH_CONFIG = { cycle: 18, intensity: 0.9 };
 ## O que acontece
 - **Abertura:** a onda nasce como uma linha reta, que se estende a partir do centro e ganha amplitude.
 - **Ciclo de 15 s, sem corte:** 0–3 s Escutar · 3–6 s Compreender · 6–9 s Resolver (Voice Agents, Chat Agents, Authentication Agents, CSR CoPilot) · 9–12 s Aprender · 12–15 s Inteligência contínua.
-- **No desktop** a onda atravessa todo o banner: nasce embaixo, à esquerda (abaixo dos textos), e sobe até o centro à direita.
+- **Onda reta em toda a largura**, centralizada, mais suave atrás dos textos para mantê-los legíveis.
 - **Título:** ao rolar a página, as letras ondulam como uma onda sonora e voltam ao lugar quando a rolagem para.
 - **Mouse:** a onda cresce perto do cursor e as camadas fazem parallax. **Scroll:** a amplitude diminui ao descer.
 

@@ -16,7 +16,7 @@
 
 /* ---- palco da animação ---- */
 .omh__stage{position:absolute;z-index:1;top:0;bottom:0;left:0;right:0;width:100%;will-change:transform;
-  -webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.8) 0%,#000 45%);mask-image:linear-gradient(90deg,rgba(0,0,0,.8) 0%,#000 45%)}
+  -webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.28) 0%,rgba(0,0,0,.28) 34%,#000 56%);mask-image:linear-gradient(90deg,rgba(0,0,0,.28) 0%,rgba(0,0,0,.28) 34%,#000 56%)}
 .omh__canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .omh__fallback{position:absolute;left:1.5%;right:1.5%;top:50%;width:97%;height:auto;transform:translateY(-50%);opacity:.75;transition:opacity .8s var(--omh-ease)}
 .omh--live .omh__fallback{opacity:0}

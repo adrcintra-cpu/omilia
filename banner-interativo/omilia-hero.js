@@ -98,15 +98,15 @@
       var span = x1 - x0, ab = H * 0.3 * A, ar = H * 0.2 * A;
       var maxW = 0; flowW.forEach(function (w) { if (w > maxW) maxW = w; });
       var fe = clamp(1 - (maxW + 30) / span, 0.5, 0.86);
-      var split = mode === 'mobile' ? 0.3 : (window.innerWidth > 900 ? 0.68 : 0.42);
+      var split = mode === 'mobile' ? 0.3 : (window.innerWidth > 900 ? 0.6 : 0.42);
       var xc = (x0 + x1) / 2, half = (x1 - x0) / 2 * iL, xa = xc - half, xz = xc + half;
       var sEnd = 1 - S.B * (1 - fe), sBold = 1 - S.B * (1 - split - 0.04);
       var fy = H * (mode === 'mobile' ? 0.2 : 0.19);
 
-      // no desktop a onda nasce embaixo, à esquerda (abaixo do texto), e sobe até o centro à direita
+      // onda reta, centralizada; um pouco mais suave atrás dos textos
       var wide = window.innerWidth > 900;
-      function base(s) { return wide ? mid + H * 0.34 * (1 - ss(0.42, 0.72, s)) : mid; }
-      function under(s) { return wide ? 0.45 + 0.55 * ss(0.4, 0.7, s) : 1; }
+      function base(s) { return mid; }
+      function under(s) { return wide ? 0.6 + 0.4 * ss(0.3, 0.6, s) : 1; }
       function maskL(s) { return 1 - S.L * 0.72 * ss(S.xf - 0.05, S.xf + 0.07, s); }
       function mouseG(s) { var d = (s - m.s) / 0.11; return 1 + 0.5 * m.h * Math.exp(-d * d); }
       function E(s) { return env(s) * (0.62 + 0.38 * Math.sin(TAU * 1.3 * s + 0.8 + 0.6 * Math.sin(tau))); }
