@@ -43,6 +43,7 @@ No topo de `omilia-hero.js`, em `DEFAULTS`:
 - `intensity`: brilho das linhas
 - `lines` / `particles`: quantidade por dispositivo
 - `dprMax`: limite de resolução interna do canvas
+- `glass`: quantidade de Os por dispositivo · `glassSize`: altura mínima e máxima · `glassSpeed`: velocidade
 
 Também dá para ajustar sem editar o arquivo:
 ```html
@@ -56,6 +57,10 @@ ou, antes do script: `<script>window.OMH_CONFIG = { cycle: 18, intensity: 0.9 };
 - **Onda reta em toda a largura**, centralizada, mais suave atrás dos textos para mantê-los legíveis.
 - **Título:** ao rolar a página, as letras ondulam como uma onda sonora e voltam ao lugar quando a rolagem para.
 - **Mouse:** a onda cresce perto do cursor e as camadas fazem parallax. **Scroll:** a amplitude diminui ao descer.
+- **Os de vidro líquido:** vários "O" do logo Omilia, em vidro com refração, atravessam o banner em direções e tamanhos aleatórios.
+  Eles fogem do cursor, batem uns nos outros, balançam como gelatina, podem ser **arrastados e arremessados**,
+  e um clique num O manda um pulso pela onda. A onda também cresce onde um O passa por cima dela.
+  A refração completa aparece no Chrome e no Edge; Safari e Firefox mostram o vidro desfocado, sem distorção.
 
 ## Acessibilidade e desempenho
 - Textos e botões são HTML real (SEO e leitores de tela). O título mantém o texto completo em `aria-label`.

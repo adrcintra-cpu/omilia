@@ -19,7 +19,10 @@
     dprMax: 1.75,         // limite da resolução interna em telas de alta densidade
     mouse: true,          // reação ao cursor
     scroll: true,         // reduz a amplitude ao rolar
-    staticAt: 4.8         // instante (0–15) desenhado na versão estática (reduced motion)
+    staticAt: 4.8,        // instante (0–15) desenhado na versão estática (reduced motion)
+    glass: { desktop: 6, tablet: 4, mobile: 3 },        // Os de vidro líquido
+    glassSize: [110, 250],  // altura mínima e máxima de cada O, em px (desktop)
+    glassSpeed: 1           // velocidade de deriva dos Os
   };
 
   var TAU = Math.PI * 2;
@@ -61,7 +64,7 @@
     var fq = 1, intro = 0, W = 1, H = 1, dpr = 1, mode = 'desktop', nLines = 0, parts = [], grad = null, x0 = 0, x1 = 1, step = 3;
     var flowW = [], flowH = [];
     var clock = DEFAULTS.cycle * 0.8, last = 0, raf = 0, visible = true, paused = false, reduce = mq.matches, live = false;
-    var m = { x: 0, y: 0, tx: 0, ty: 0, h: 0, th: 0, s: 0.5, ts: 0.5 }, scrollK = 0;
+    var m = { x: 0, y: 0, tx: 0, ty: 0, h: 0, th: 0, s: 0.5, ts: 0.5 }, scrollK = 0, bumps = [], kicks = [];
 
     function env(s) { return Math.pow(Math.sin(Math.PI * clamp(s, 0, 1)), 1.15); }
 
@@ -88,6 +91,8 @@
       var cyc = cfg.cycle, tc = ((clock % cyc) + cyc) % cyc;
       var u = reduce ? cfg.staticAt : tc / cyc * 15, tau = TAU * u / 15;
       var S = phases(u);
+      glassStep(dt);
+      bumps = glassBumps();
       var k = Math.min(1, dt * 4);
       m.x += (m.tx - m.x) * k; m.y += (m.ty - m.y) * k; m.h += (m.th - m.h) * k; m.s += (m.ts - m.s) * Math.min(1, dt * 6);
       var scr = cfg.scroll ? scrollK : 0;
@@ -108,7 +113,11 @@
       function base(s) { return mid; }
       function under(s) { return wide ? 0.6 + 0.4 * ss(0.3, 0.6, s) : 1; }
       function maskL(s) { return 1 - S.L * 0.72 * ss(S.xf - 0.05, S.xf + 0.07, s); }
-      function mouseG(s) { var d = (s - m.s) / 0.11; return 1 + 0.5 * m.h * Math.exp(-d * d); }
+      function mouseG(s) {
+        var d = (s - m.s) / 0.11, g = 1 + 0.5 * m.h * Math.exp(-d * d);
+        for (var b = 0; b < bumps.length; b++) { var db = (s - bumps[b][0]) / bumps[b][2]; g += bumps[b][1] * Math.exp(-db * db); }
+        return g;
+      }
       function E(s) { return env(s) * (0.62 + 0.38 * Math.sin(TAU * 1.3 * s + 0.8 + 0.6 * Math.sin(tau))); }
       function boldY(s) {
         var e = E(s) * maskL(s) * mouseG(s) * under(s) * (1 - S.B * ss(sBold - 0.1, sBold, s));
@@ -323,6 +332,132 @@
     }
     splitTitle();
     window.addEventListener('scroll', onScrollTitle, { passive: true });
+
+    // ---- Os de vidro líquido: derivam pelo banner, fogem do cursor, podem ser arrastados e arremessados ----
+    var gl = root.querySelector('.omh__glass'), tpl = root.querySelector('.omh__o-tpl'), Os = [], GW = 1, GH = 1, gt = 0;
+    var ptr = { x: -9999, y: -9999, in: false };
+    function rnd(a, b) { return a + Math.random() * (b - a); }
+    function sizeO(o) {
+      var sc = window.innerWidth <= 600 ? 0.5 : window.innerWidth <= 1100 ? 0.72 : 1;
+      o.h = rnd(cfg.glassSize[0], cfg.glassSize[1]) * sc; o.w = o.h * 0.571;
+      o.el.style.width = o.w.toFixed(1) + 'px'; o.el.style.height = o.h.toFixed(1) + 'px';
+    }
+    function spawn(o, first) {
+      sizeO(o);
+      var dir = Math.random() < 0.5 ? -1 : 1, sp = rnd(16, 42) * cfg.glassSpeed * (window.innerWidth <= 600 ? 0.7 : 1);
+      o.bvx = dir * sp; o.bvy = rnd(-8, 8);
+      o.vx = o.bvx; o.vy = o.bvy;
+      o.x = first ? rnd(0.05, 0.95) * GW : (dir > 0 ? -o.w : GW + o.w);
+      o.y = rnd(0.12, 0.88) * GH;
+      o.r = rnd(-28, 28); o.vr = rnd(-7, 7); o.ph = rnd(0, TAU); o.wob = 0; o.wv = 0;
+    }
+    function buildGlass() {
+      if (!gl || !tpl || !tpl.content) return;
+      gl.innerHTML = ''; Os = [];
+      var r = root.getBoundingClientRect(); GW = r.width; GH = r.height;
+      var n = cfg.glass[window.innerWidth <= 600 ? 'mobile' : window.innerWidth <= 1100 ? 'tablet' : 'desktop'];
+      for (var i = 0; i < n; i++) {
+        var el = tpl.content.firstElementChild.cloneNode(true); gl.appendChild(el);
+        var o = { el: el, drag: false, hot: false }; Os.push(o); spawn(o, true); bindO(o);
+      }
+      placeAll();
+    }
+    function placeO(o) {
+      var sp = Math.sqrt(o.vx * o.vx + o.vy * o.vy), a = Math.atan2(o.vy, o.vx) * 180 / Math.PI;
+      var st = Math.min(0.16, sp / 1800), wb = o.wob * Math.sin(gt * 11 + o.ph) * 0.5;
+      o.el.style.transform = 'translate3d(' + (o.x - o.w / 2).toFixed(1) + 'px,' + (o.y - o.h / 2).toFixed(1) + 'px,0) rotate(' + a.toFixed(1) +
+        'deg) scale(' + (1 + st + wb).toFixed(3) + ',' + (1 - st * 0.8 - wb).toFixed(3) + ') rotate(' + (o.r - a).toFixed(1) + 'deg)';
+    }
+    function placeAll() { for (var i = 0; i < Os.length; i++) placeO(Os[i]); }
+    function glassStep(dt) {
+      if (!Os.length || dt <= 0) return;
+      gt += dt;
+      for (var i = 0; i < Os.length; i++) {
+        var o = Os[i];
+        if (!o.drag) {
+          if (ptr.in) {                                         // foge do cursor como líquido
+            var dx = o.x - ptr.x, dy = o.y - ptr.y, ds = Math.sqrt(dx * dx + dy * dy) || 1, R = o.h * 0.75 + 90;
+            if (ds < R) { var f = (1 - ds / R) * 1400 * dt; o.vx += dx / ds * f; o.vy += dy / ds * f; o.wv += f * 0.004; }
+          }
+          var e = Math.min(1, dt * 0.7);
+          o.vx += (o.bvx - o.vx) * e; o.vy += (o.bvy - o.vy) * e;
+          o.vy += Math.sin(gt * 0.7 + o.ph) * 9 * dt;            // flutuação
+          o.x += o.vx * dt; o.y += o.vy * dt; o.r += o.vr * dt;
+          if (o.y < o.h * 0.35) { o.y = o.h * 0.35; o.vy = Math.abs(o.vy) * 0.6; o.bvy = Math.abs(o.bvy); o.wv += 1.2; }
+          if (o.y > GH - o.h * 0.35) { o.y = GH - o.h * 0.35; o.vy = -Math.abs(o.vy) * 0.6; o.bvy = -Math.abs(o.bvy); o.wv += 1.2; }
+          if (o.x < -o.w * 1.6 || o.x > GW + o.w * 1.6) spawn(o, false);
+        }
+        for (var j = i + 1; j < Os.length; j++) {                 // colisão suave entre os Os
+          var p = Os[j], cx = p.x - o.x, cy = p.y - o.y, cd = Math.sqrt(cx * cx + cy * cy) || 1, min = (o.w + p.w) * 0.62;
+          if (cd < min) {
+            var push = (min - cd) / min, nx = cx / cd, ny = cy / cd;
+            if (!o.drag) { o.vx -= nx * push * 120; o.vy -= ny * push * 120; o.wv += push * 2; }
+            if (!p.drag) { p.vx += nx * push * 120; p.vy += ny * push * 120; p.wv += push * 2; }
+          }
+        }
+        o.wv += -o.wob * 90 * dt - o.wv * 6 * dt; o.wob += o.wv * dt;   // gelatina
+        o.wob = clamp(o.wob, -0.25, 0.25);
+        placeO(o);
+      }
+    }
+    function glassBumps() {
+      var out = [];
+      if (!Os.length) return out;
+      var rr = root.getBoundingClientRect(), sr = stage.getBoundingClientRect(), offX = sr.left - rr.left, offY = sr.top - rr.top;
+      for (var i = 0; i < Os.length; i++) {
+        var o = Os[i], s = (o.x - offX - x0) / (x1 - x0), dy = (o.y - offY - H * 0.5) / (H * 0.3);
+        if (s > -0.1 && s < 1.1) out.push([s, 0.45 * Math.exp(-dy * dy) * (1 + Math.abs(o.wob) * 3), 0.05 + o.w / (x1 - x0) * 0.6]);
+      }
+      for (var kq = kicks.length - 1; kq >= 0; kq--) {          // toque num O: pulso na onda
+        var kk = kicks[kq]; kk[1] *= 0.94; if (kk[1] < 0.02) kicks.splice(kq, 1); else out.push([kk[0], kk[1], 0.07]);
+      }
+      return out;
+    }
+    function bindO(o) {
+      var sx = 0, sy = 0, lx = 0, ly = 0, lt = 0, moved = 0;
+      o.el.addEventListener('pointerenter', function () { o.hot = true; o.el.classList.add('is-hot'); o.wv += 1.6; });
+      o.el.addEventListener('pointerleave', function () { o.hot = false; o.el.classList.remove('is-hot'); });
+      o.el.addEventListener('pointerdown', function (e) {
+        if (reduce) return;
+        o.drag = true; moved = 0; o.el.classList.add('is-drag');
+        try { o.el.setPointerCapture(e.pointerId); } catch (_) {}
+        var r = root.getBoundingClientRect(); sx = e.clientX - r.left - o.x; sy = e.clientY - r.top - o.y;
+        lx = e.clientX; ly = e.clientY; lt = performance.now(); o.vx = 0; o.vy = 0; o.wv += 2.5;
+      });
+      o.el.addEventListener('pointermove', function (e) {
+        if (!o.drag) return;
+        var r = root.getBoundingClientRect(), now = performance.now(), dtm = Math.max(8, now - lt) / 1000;
+        o.vx = o.vx * 0.5 + (e.clientX - lx) / dtm * 0.5; o.vy = o.vy * 0.5 + (e.clientY - ly) / dtm * 0.5;
+        moved += Math.abs(e.clientX - lx) + Math.abs(e.clientY - ly);
+        lx = e.clientX; ly = e.clientY; lt = now;
+        o.x = e.clientX - r.left - sx; o.y = e.clientY - r.top - sy;
+        if (!raf) placeO(o);
+      });
+      function release() {
+        if (!o.drag) return;
+        o.drag = false; o.el.classList.remove('is-drag');
+        o.vx = clamp(o.vx, -1600, 1600); o.vy = clamp(o.vy, -1600, 1600);
+        if (Math.abs(o.vx) > 60) o.bvx = Math.sign(o.vx) * Math.abs(o.bvx);
+        if (moved < 6) {                                          // clique: o O pulsa e manda uma onda
+          o.wv += 5;
+          var rr = root.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+          kicks.push([(o.x - (sr.left - rr.left) - x0) / (x1 - x0), 1.4]);
+        }
+      }
+      o.el.addEventListener('pointerup', release);
+      o.el.addEventListener('pointercancel', release);
+    }
+    root.addEventListener('pointermove', function (e) {
+      var r = root.getBoundingClientRect(); ptr.x = e.clientX - r.left; ptr.y = e.clientY - r.top; ptr.in = e.pointerType !== 'touch';
+    }, { passive: true });
+    root.addEventListener('pointerleave', function () { ptr.in = false; });
+    buildGlass();
+    var lastGW = window.innerWidth;
+    window.addEventListener('resize', function () {
+      var r = root.getBoundingClientRect(); GW = r.width; GH = r.height;
+      if ((lastGW > 1100) !== (window.innerWidth > 1100) || (lastGW > 600) !== (window.innerWidth > 600)) buildGlass();
+      lastGW = window.innerWidth;
+    });
 
     if (cfg.mouse) {
       root.addEventListener('pointermove', function (e) {
