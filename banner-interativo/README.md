@@ -68,7 +68,7 @@ Para usar o banner sem narrativa (ciclo automático de 15 s), adicione `data-omh
 - **Abertura:** a onda nasce como uma linha reta, que se estende a partir do centro e ganha amplitude.
 - **Modo sem narrativa — ciclo de 15 s, sem corte:** 0–3 s Escutar · 3–6 s Compreender · 6–9 s Resolver (Voice Agents, Chat Agents, Authentication Agents, CSR CoPilot) · 9–12 s Aprender · 12–15 s Inteligência contínua.
 - **Onda reta em toda a largura**, centralizada, mais suave atrás dos textos para mantê-los legíveis.
-- **Título:** ao rolar a página, as letras ondulam como uma onda sonora e voltam ao lugar quando a rolagem para.
+- **Título:** a cada capítulo, as letras entram como barras de um equalizador, em ondas.
 - **Mouse:** a onda cresce perto do cursor e as camadas fazem parallax. **Scroll:** a amplitude diminui ao descer.
 - **Os de vidro líquido:** Os do logo Omilia, em vidro com refração. Com a página parada eles só flutuam; ao rolar, ganham impulso, giram, se deslocam em profundidades diferentes (parallax) e mandam pulsos pela onda.
   Eles fogem do cursor, batem uns nos outros, podem ser **arrastados e arremessados**,

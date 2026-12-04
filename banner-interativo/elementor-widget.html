@@ -18,7 +18,7 @@
 .omh--story{height:calc(100vh - var(--hdr,100px) + 300vh);height:calc(100svh - var(--hdr,100px) + 300vh)}
 .omh--story .omh__pin{position:sticky;top:var(--hdr,100px);min-height:0;height:calc(100vh - var(--hdr,100px));height:calc(100svh - var(--hdr,100px))}
 .omh__chapters{display:grid}
-.omh__ch{grid-area:1/1;opacity:0;visibility:hidden;transform:translateY(22px);filter:blur(8px);
+.omh__ch{grid-area:1/1;opacity:0;visibility:hidden;transform:translateY(14px);filter:blur(6px);
   transition:opacity .55s var(--omh-ease),transform .9s var(--omh-ease),filter .6s var(--omh-ease),visibility 0s linear .6s}
 .omh__ch.is-active{opacity:1;visibility:visible;transform:none;filter:none;transition-delay:.08s,.08s,.08s,0s}
 .omh:not(.omh--story) .omh__ch{display:none}
@@ -74,7 +74,14 @@
 .omh__title strong{font-weight:700}
 .omh__title{text-shadow:0 2px 28px rgba(24,14,60,.45)}
 .omh__w{display:inline-block;white-space:nowrap}
-.omh__c{display:inline-block;will-change:transform}
+.omh__c{display:inline-block;transform-origin:50% 100%}
+/* título: as letras entram como barras de equalizador, em ondas, a cada capítulo */
+.omh__ch.is-active .omh__c,.omh:not(.omh--story) .omh__c{animation:omhChar 1s var(--omh-ease) both;animation-delay:calc(var(--d,0) * 1ms)}
+@keyframes omhChar{0%{opacity:0;transform:translateY(.45em) scaleY(.15);filter:blur(6px)}
+  45%{opacity:1;transform:translateY(-.08em) scaleY(1.18);filter:blur(0)}
+  70%{transform:translateY(.02em) scaleY(.94)}
+  100%{opacity:1;transform:none;filter:none}}
+@media (prefers-reduced-motion:reduce){.omh__c{animation:none!important}}
 .omh__desc{max-width:520px;margin:0 0 38px;font-size:clamp(16px,1.2vw,19px);line-height:1.6;color:rgba(255,255,255,.88)}
 .omh__actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
 .omh__btn{position:relative;display:inline-flex;align-items:center;gap:10px;min-height:50px;padding:15px 26px;border-radius:4px;
@@ -519,7 +526,7 @@
       if (reduce) { stop(); frame(0); live = true; root.classList.add('omh--live'); } else play();
     }
 
-    // ---- título: as letras ondulam como uma onda sonora quando a página rola ----
+    // ---- título: a cada capítulo as letras sobem como barras de uma onda sonora (animação em CSS) ----
     var chars = [], tE = 0, tPh = 0, tRaf = 0, lastY = window.pageYOffset, splitting = false;
     function splitTitle() {
       titles.forEach(splitOne);
@@ -539,7 +546,8 @@
               if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(' ')); return; }
               var w = document.createElement('span'); w.className = 'omh__w'; w.setAttribute('aria-hidden', 'true');
               Array.from(part).forEach(function (c) {
-                var ch = document.createElement('span'); ch.className = 'omh__c'; ch.textContent = c; idx++; w.appendChild(ch);
+                var ch = document.createElement('span'); ch.className = 'omh__c'; ch.textContent = c;
+                ch.style.setProperty('--d', Math.round(idx * 26 + 60 * Math.sin(idx * 0.55) + 60)); idx++; w.appendChild(ch);
               });
               frag.appendChild(w);
             });
@@ -571,7 +579,6 @@
       titles.forEach(function (t) { mo.observe(t, { childList: true }); });
     }
     splitTitle();
-    window.addEventListener('scroll', onScrollTitle, { passive: true });
 
     // ---- Os de vidro líquido: derivam pelo banner, fogem do cursor, podem ser arrastados e arremessados ----
     var gl = root.querySelector('.omh__glass'), tpl = root.querySelector('.omh__o-tpl'), Os = [], GW = 1, GH = 1, gt = 0;
