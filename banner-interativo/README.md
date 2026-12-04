@@ -1,13 +1,13 @@
 # Omilia — Hero interativo (versão independente / WordPress + Elementor)
 
 Banner "Cada conversa. Mais inteligência. Melhores experiências." com a soundwave da Omilia
-desenhada em tempo real (Canvas 2D). Sem vídeo, sem GIF, sem React, sem Node.
+desenhada em tempo real (Canvas 2D) em toda a largura do banner. Sem vídeo, sem GIF, sem React, sem Node.
 
 ## Arquivos
 | Arquivo | Para quê |
 |---|---|
 | `omilia-hero.html` | Marcação do banner (HTML real, indexável) |
-| `omilia-hero.css` | Estilos isolados — todas as classes começam com `.omh` |
+| `omilia-hero.css` | Estilos isolados: todas as classes começam com `.omh` |
 | `omilia-hero.js` | Animação e interações (módulo autoexecutável, sem dependências) |
 | `assets/soundwave.svg` | Soundwave oficial: referência visual e fallback estático |
 | `elementor-widget.html` | Tudo num bloco só, pronto para colar no widget HTML |
@@ -16,8 +16,8 @@ desenhada em tempo real (Canvas 2D). Sem vídeo, sem GIF, sem React, sem Node.
 ## Instalar no Elementor
 **Opção rápida (um widget):**
 1. Envie `assets/soundwave.svg` em *Mídia → Adicionar nova* e copie a URL.
-2. Abra `elementor-widget.html`, troque `URL-DA-SOUNDWAVE` por essa URL.
-3. No Elementor, crie uma seção **largura total**, sem padding e sem gap, arraste um widget **HTML** e cole o conteúdo.
+2. Abra `elementor-widget.html` e troque `URL-DA-SOUNDWAVE` por essa URL.
+3. No Elementor, crie uma seção de **largura total**, sem padding e sem gap. Arraste um widget **HTML** e cole o conteúdo.
 
 **Opção recomendada (arquivos separados, melhor cache):**
 1. Envie `omilia-hero.css`, `omilia-hero.js` e `assets/soundwave.svg` para o tema filho
@@ -26,8 +26,8 @@ desenhada em tempo real (Canvas 2D). Sem vídeo, sem GIF, sem React, sem Node.
    ```php
    add_action('wp_enqueue_scripts', function () {
      $u = get_stylesheet_directory_uri() . '/omilia-hero/';
-     wp_enqueue_style('omilia-hero', $u . 'omilia-hero.css', [], '1.0');
-     wp_enqueue_script('omilia-hero', $u . 'omilia-hero.js', [], '1.0', true);
+     wp_enqueue_style('omilia-hero', $u . 'omilia-hero.css', [], '1.1');
+     wp_enqueue_script('omilia-hero', $u . 'omilia-hero.js', [], '1.1', true);
    });
    ```
 3. Cole o conteúdo de `omilia-hero.html` num widget HTML e ajuste o caminho de `soundwave.svg`.
@@ -37,12 +37,12 @@ Se o cabeçalho do site tiver outra altura, defina `--hdr` (ex.: `.omh{--hdr:80p
 
 ## Configuração central
 No topo de `omilia-hero.js`, em `DEFAULTS`:
-- `cycle` — duração do ciclo (padrão 15 s)
-- `speed` — velocidade (1 = normal)
-- `amplitude` — amplitude da onda
-- `intensity` — brilho das linhas
-- `lines` / `particles` — quantidade por dispositivo
-- `dprMax` — limite de resolução interna do canvas
+- `cycle`: duração do ciclo (padrão 15 s)
+- `speed`: velocidade (1 = normal)
+- `amplitude`: amplitude da onda
+- `intensity`: brilho das linhas
+- `lines` / `particles`: quantidade por dispositivo
+- `dprMax`: limite de resolução interna do canvas
 
 Também dá para ajustar sem editar o arquivo:
 ```html
@@ -50,12 +50,16 @@ Também dá para ajustar sem editar o arquivo:
 ```
 ou, antes do script: `<script>window.OMH_CONFIG = { cycle: 18, intensity: 0.9 };</script>`
 
-## O ciclo (15 s, sem corte entre repetições)
-0–3 s Escutar · 3–6 s Compreender · 6–9 s Resolver (Voice Agents, Chat Agents, Authentication Agents, CSR CoPilot) · 9–12 s Aprender · 12–15 s Inteligência contínua.
+## O que acontece
+- **Abertura:** a onda nasce como uma linha reta, que se estende a partir do centro e ganha amplitude.
+- **Ciclo de 15 s, sem corte:** 0–3 s Escutar · 3–6 s Compreender · 6–9 s Resolver (Voice Agents, Chat Agents, Authentication Agents, CSR CoPilot) · 9–12 s Aprender · 12–15 s Inteligência contínua.
+- **No desktop** a onda atravessa todo o banner: nasce embaixo, à esquerda (abaixo dos textos), e sobe até o centro à direita.
+- **Título:** ao rolar a página, as letras ondulam como uma onda sonora e voltam ao lugar quando a rolagem para.
+- **Mouse:** a onda cresce perto do cursor e as camadas fazem parallax. **Scroll:** a amplitude diminui ao descer.
 
 ## Acessibilidade e desempenho
-- Textos e botões são HTML real (SEO e leitores de tela).
-- Botão de pausa; `prefers-reduced-motion` mostra uma versão estática.
+- Textos e botões são HTML real (SEO e leitores de tela). O título mantém o texto completo em `aria-label`.
+- Botão de pausa. Com `prefers-reduced-motion`, mostra uma versão estática e o título não ondula.
 - A animação para quando o banner sai da tela ou a aba fica oculta.
 - Canvas com resolução limitada em telas de alta densidade; menos linhas e partículas no celular.
 - Sem áudio, sem microfone.

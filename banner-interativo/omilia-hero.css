@@ -15,10 +15,10 @@
 .omh__bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(40,31,86,.78) 0%,rgba(40,31,86,.35) 38%,transparent 60%)}
 
 /* ---- palco da animação ---- */
-.omh__stage{position:absolute;z-index:1;top:0;bottom:0;right:0;width:66%;will-change:transform;
-  -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 22%,#000 100%);mask-image:linear-gradient(90deg,transparent 0%,#000 22%,#000 100%)}
+.omh__stage{position:absolute;z-index:1;top:0;bottom:0;left:0;right:0;width:100%;will-change:transform;
+  -webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.8) 0%,#000 45%);mask-image:linear-gradient(90deg,rgba(0,0,0,.8) 0%,#000 45%)}
 .omh__canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.omh__fallback{position:absolute;left:4%;right:3%;top:50%;width:93%;height:auto;transform:translateY(-50%);opacity:.75;transition:opacity .8s var(--omh-ease)}
+.omh__fallback{position:absolute;left:1.5%;right:1.5%;top:50%;width:97%;height:auto;transform:translateY(-50%);opacity:.75;transition:opacity .8s var(--omh-ease)}
 .omh--live .omh__fallback{opacity:0}
 
 /* ---- fluxos (Resolve) ---- */
@@ -49,6 +49,9 @@
 .omh__eyebrow span{display:block;width:34px;height:1px;background:var(--omh-raspberry)}
 .omh__title{margin:0 0 26px;font-size:clamp(40px,4.1vw,64px);line-height:1.06;letter-spacing:-.025em;font-weight:400;color:#fff}
 .omh__title strong{font-weight:700}
+.omh__title{text-shadow:0 2px 28px rgba(24,14,60,.45)}
+.omh__w{display:inline-block;white-space:nowrap}
+.omh__c{display:inline-block;will-change:transform}
 .omh__desc{max-width:500px;margin:0 0 38px;font-size:clamp(16px,1.2vw,19px);line-height:1.6;color:rgba(255,255,255,.88)}
 .omh__actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
 .omh__btn{position:relative;display:inline-flex;align-items:center;gap:10px;min-height:50px;padding:15px 26px;border-radius:4px;
@@ -76,7 +79,6 @@
 
 /* ---- tablet ---- */
 @media (max-width:1100px){
-  .omh__stage{width:72%}
   .omh__copy{max-width:500px}
 }
 @media (max-width:900px){

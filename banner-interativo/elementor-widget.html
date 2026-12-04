@@ -20,10 +20,10 @@
 .omh__bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(40,31,86,.78) 0%,rgba(40,31,86,.35) 38%,transparent 60%)}
 
 /* ---- palco da animação ---- */
-.omh__stage{position:absolute;z-index:1;top:0;bottom:0;right:0;width:66%;will-change:transform;
-  -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 22%,#000 100%);mask-image:linear-gradient(90deg,transparent 0%,#000 22%,#000 100%)}
+.omh__stage{position:absolute;z-index:1;top:0;bottom:0;left:0;right:0;width:100%;will-change:transform;
+  -webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.8) 0%,#000 45%);mask-image:linear-gradient(90deg,rgba(0,0,0,.8) 0%,#000 45%)}
 .omh__canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.omh__fallback{position:absolute;left:4%;right:3%;top:50%;width:93%;height:auto;transform:translateY(-50%);opacity:.75;transition:opacity .8s var(--omh-ease)}
+.omh__fallback{position:absolute;left:1.5%;right:1.5%;top:50%;width:97%;height:auto;transform:translateY(-50%);opacity:.75;transition:opacity .8s var(--omh-ease)}
 .omh--live .omh__fallback{opacity:0}
 
 /* ---- fluxos (Resolve) ---- */
@@ -54,6 +54,9 @@
 .omh__eyebrow span{display:block;width:34px;height:1px;background:var(--omh-raspberry)}
 .omh__title{margin:0 0 26px;font-size:clamp(40px,4.1vw,64px);line-height:1.06;letter-spacing:-.025em;font-weight:400;color:#fff}
 .omh__title strong{font-weight:700}
+.omh__title{text-shadow:0 2px 28px rgba(24,14,60,.45)}
+.omh__w{display:inline-block;white-space:nowrap}
+.omh__c{display:inline-block;will-change:transform}
 .omh__desc{max-width:500px;margin:0 0 38px;font-size:clamp(16px,1.2vw,19px);line-height:1.6;color:rgba(255,255,255,.88)}
 .omh__actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
 .omh__btn{position:relative;display:inline-flex;align-items:center;gap:10px;min-height:50px;padding:15px 26px;border-radius:4px;
@@ -81,7 +84,6 @@
 
 /* ---- tablet ---- */
 @media (max-width:1100px){
-  .omh__stage{width:72%}
   .omh__copy{max-width:500px}
 }
 @media (max-width:900px){
@@ -199,9 +201,9 @@
     var title = root.querySelector('.omh__title');
     var mq = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 
-    var W = 1, H = 1, dpr = 1, mode = 'desktop', nLines = 0, parts = [], grad = null, x0 = 0, x1 = 1, step = 3;
+    var fq = 1, intro = 0, W = 1, H = 1, dpr = 1, mode = 'desktop', nLines = 0, parts = [], grad = null, x0 = 0, x1 = 1, step = 3;
     var flowW = [], flowH = [];
-    var clock = 0, last = 0, raf = 0, visible = true, paused = false, reduce = mq.matches, live = false;
+    var clock = DEFAULTS.cycle * 0.8, last = 0, raf = 0, visible = true, paused = false, reduce = mq.matches, live = false;
     var m = { x: 0, y: 0, tx: 0, ty: 0, h: 0, th: 0, s: 0.5, ts: 0.5 }, scrollK = 0;
 
     function env(s) { return Math.pow(Math.sin(Math.PI * clamp(s, 0, 1)), 1.15); }
@@ -213,14 +215,8 @@
       dpr = Math.min(window.devicePixelRatio || 1, mode === 'mobile' ? 1.5 : cfg.dprMax);
       cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
       nLines = cfg.lines[mode]; step = mode === 'desktop' ? 3 : 4;
-      x0 = W * (window.innerWidth <= 900 ? 0.03 : 0.1); x1 = W * 0.97;
-      if (window.innerWidth > 900 && title && document.createRange) {
-        // a onda começa depois do fim do título, para nunca passar por cima do texto
-        var rg = document.createRange(); rg.selectNodeContents(title);
-        var rr = rg.getClientRects(), right = 0;
-        for (var q = 0; q < rr.length; q++) if (rr[q].right > right) right = rr[q].right;
-        if (right) x0 = clamp(right - r.left + 28, W * 0.06, W * 0.4);
-      }
+      x0 = W * 0.015; x1 = W * 0.985;            // onda em toda a largura do banner
+      fq = clamp((x1 - x0) / 820, 0.8, 1.9);      // mantém a densidade da onda em telas largas
       grad = ctx.createLinearGradient(x0, 0, x1, 0);
       grad.addColorStop(0, '#F23D7E'); grad.addColorStop(0.26, '#C766C9'); grad.addColorStop(0.5, '#FFFFFF');
       grad.addColorStop(0.74, '#C766C9'); grad.addColorStop(1, '#F23D7E');
@@ -238,37 +234,44 @@
       var k = Math.min(1, dt * 4);
       m.x += (m.tx - m.x) * k; m.y += (m.ty - m.y) * k; m.h += (m.th - m.h) * k; m.s += (m.ts - m.s) * Math.min(1, dt * 6);
       var scr = cfg.scroll ? scrollK : 0;
-      var A = cfg.amplitude * S.amp * (1 - 0.62 * scr);
+      // abertura: uma linha reta se estende do centro e depois ganha amplitude
+      var iL = reduce ? 1 : 1 - Math.pow(1 - ss(0, 1.3, intro), 3), iA = reduce ? 1 : ss(0.8, 2.9, intro);
+      var A = cfg.amplitude * S.amp * (1 - 0.62 * scr) * iA;
       var mid = H * 0.5 + m.y * H * 0.03;
       var span = x1 - x0, ab = H * 0.3 * A, ar = H * 0.2 * A;
       var maxW = 0; flowW.forEach(function (w) { if (w > maxW) maxW = w; });
       var fe = clamp(1 - (maxW + 30) / span, 0.5, 0.86);
-      var split = mode === 'mobile' ? 0.3 : 0.42;
+      var split = mode === 'mobile' ? 0.3 : (window.innerWidth > 900 ? 0.68 : 0.42);
+      var xc = (x0 + x1) / 2, half = (x1 - x0) / 2 * iL, xa = xc - half, xz = xc + half;
       var sEnd = 1 - S.B * (1 - fe), sBold = 1 - S.B * (1 - split - 0.04);
       var fy = H * (mode === 'mobile' ? 0.2 : 0.19);
 
+      // no desktop a onda nasce embaixo, à esquerda (abaixo do texto), e sobe até o centro à direita
+      var wide = window.innerWidth > 900;
+      function base(s) { return wide ? mid + H * 0.34 * (1 - ss(0.42, 0.72, s)) : mid; }
+      function under(s) { return wide ? 0.45 + 0.55 * ss(0.4, 0.7, s) : 1; }
       function maskL(s) { return 1 - S.L * 0.72 * ss(S.xf - 0.05, S.xf + 0.07, s); }
       function mouseG(s) { var d = (s - m.s) / 0.11; return 1 + 0.5 * m.h * Math.exp(-d * d); }
       function E(s) { return env(s) * (0.62 + 0.38 * Math.sin(TAU * 1.3 * s + 0.8 + 0.6 * Math.sin(tau))); }
       function boldY(s) {
-        var e = E(s) * maskL(s) * mouseG(s) * (1 - S.B * ss(sBold - 0.1, sBold, s));
-        var y = 0.6 * Math.sin(TAU * 15 * s - 3 * tau) + 0.4 * Math.sin(TAU * 6.5 * s + 2 * tau + 1.1);
-        y += S.L * 0.3 * ss(S.xf - 0.25, S.xf, s) * (1 - ss(S.xf, S.xf + 0.05, s)) * Math.sin(TAU * 34 * s - 9 * tau);
-        return mid + ab * e * y;
+        var e = E(s) * maskL(s) * mouseG(s) * under(s) * (1 - S.B * ss(sBold - 0.1, sBold, s));
+        var y = 0.6 * Math.sin(TAU * 15 * fq * s - 3 * tau) + 0.4 * Math.sin(TAU * 6.5 * fq * s + 2 * tau + 1.1);
+        y += S.L * 0.3 * ss(S.xf - 0.25, S.xf, s) * (1 - ss(S.xf, S.xf + 0.05, s)) * Math.sin(TAU * 34 * fq * s - 9 * tau);
+        return base(s) + ab * e * y;
       }
       function ribbon(s, z) {
-        var e = (E(s) * 0.9 + 0.1 * env(s)) * maskL(s) * mouseG(s);
-        var base = TAU * 8 * s + 2 * tau + 0.6;
+        var e = (E(s) * 0.9 + 0.1 * env(s)) * maskL(s) * mouseG(s) * under(s);
+        var base = TAU * 8 * fq * s + 2 * tau + 0.6;
         var twist = Math.PI * (0.85 + 0.35 * S.N) * (1 - 0.55 * S.O);
-        var c1 = Math.sin(base) + 0.28 * S.N * Math.sin(TAU * 19 * s - 4 * tau);
+        var c1 = Math.sin(base) + 0.28 * S.N * Math.sin(TAU * 19 * fq * s - 4 * tau);
         var c2 = 0.8 * Math.sin(base + twist);
         return (c1 * (1 - z) + c2 * z) * e * ar * (0.82 + 0.36 * z);
       }
       function lineY(s, z) {
         var f = Math.min(3, Math.floor(z * 4)), zl = z * 4 - f;
         var yr = ribbon(s, z), w = S.B * ss(split, split + (fe - split) * 0.8, s);
-        var yf = (f - 1.5) * fy + (zl - 0.5) * H * 0.035 + Math.sin(TAU * 5 * s - 3 * tau + f * 1.7) * H * 0.016 + yr * 0.12;
-        return mid + (z - 0.5) * m.y * 12 + yr * (1 - w) + yf * w;
+        var yf = (f - 1.5) * fy + (zl - 0.5) * H * 0.035 + Math.sin(TAU * 5 * fq * s - 3 * tau + f * 1.7) * H * 0.016 + yr * 0.12;
+        return base(s) + (z - 0.5) * m.y * 12 + yr * (1 - w) + yf * w;
       }
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -281,8 +284,8 @@
       for (var i = 0; i < parts.length; i++) {
         var p = parts[i];
         if (!reduce) p.x = (p.x + p.v * dt * cfg.speed) % 1;
-        var py = mid + p.y * H * 0.7 + Math.sin(p.ph + clock * 0.6) * 6;
-        ctx.globalAlpha = p.a * (0.55 + 0.45 * Math.sin(p.ph + clock * 1.3)) * (0.3 + 0.7 * env(p.x)) * (1 - 0.5 * scr);
+        var py = base(p.x) + p.y * H * 0.5 + Math.sin(p.ph + clock * 0.6) * 6;
+        ctx.globalAlpha = iA * p.a * (0.55 + 0.45 * Math.sin(p.ph + clock * 1.3)) * (0.3 + 0.7 * env(p.x)) * (1 - 0.5 * scr);
         ctx.beginPath(); ctx.arc(x0 + p.x * span, py, p.r, 0, TAU); ctx.fill();
       }
 
@@ -292,30 +295,30 @@
       for (var l = 0; l < nLines; l++) {
         var z = nLines > 1 ? l / (nLines - 1) : 0.5;
         ctx.globalAlpha = cfg.intensity * (0.16 + 0.34 * (1 - Math.abs(z - 0.5) * 1.6)) * (1 - 0.2 * scr);
-        var px = (z - 0.5) * m.x * 14, xe = x0 + span * sEnd;
+        var px = (z - 0.5) * m.x * 14, xe = Math.min(x0 + span * sEnd, xz), xs = Math.max(x0, xa);
         ctx.beginPath();
-        for (var x = x0; x <= xe + 0.5; x += step) {
+        for (var x = xs; x <= xe + 0.5; x += step) {
           var s = (x - x0) / span, y = lineY(s, z);
-          if (x === x0) ctx.moveTo(x + px, y); else ctx.lineTo(x + px, y);
+          if (x === xs) ctx.moveTo(x + px, y); else ctx.lineTo(x + px, y);
         }
         ctx.stroke();
       }
 
       // linha principal (assinatura da soundwave)
-      var xb = x0 + span * sBold;
+      var xb = Math.min(x0 + span * sBold, xz), xbs = Math.max(x0, xa);
       for (var pass = 0; pass < 2; pass++) {
         ctx.globalAlpha = pass ? Math.min(1, 0.95 * cfg.intensity) : 0.09 * cfg.intensity;
         ctx.lineWidth = pass ? (mode === 'mobile' ? 1.6 : 2.1) : 7;
         ctx.beginPath();
-        for (var xx = x0; xx <= xb + 0.5; xx += step) {
+        for (var xx = xbs; xx <= xb + 0.5; xx += step) {
           var sb = (xx - x0) / span;
-          if (xx === x0) ctx.moveTo(xx, boldY(sb)); else ctx.lineTo(xx, boldY(sb));
+          if (xx === xbs) ctx.moveTo(xx, boldY(sb)); else ctx.lineTo(xx, boldY(sb));
         }
         ctx.stroke();
       }
 
       // Compreender: pontos de conexão
-      if (S.N > 0.01) {
+      if (S.N > 0.01 && iA > 0.99) {
         var nn = mode === 'mobile' ? 7 : 11, prev = null;
         for (var j = 1; j <= nn; j++) {
           var sj = j / (nn + 1);
@@ -400,7 +403,7 @@
       raf = 0;
       if (!visible || paused || reduce) return;
       var dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
-      last = now; clock += dt * cfg.speed;
+      last = now; clock += dt * cfg.speed; intro += dt;
       frame(dt);
       if (!live) { live = true; root.classList.add('omh--live'); }
       raf = requestAnimationFrame(loop);
@@ -412,6 +415,57 @@
       root.classList.toggle('omh--static', reduce);
       if (reduce) { stop(); frame(0); live = true; root.classList.add('omh--live'); } else play();
     }
+
+    // ---- título: as letras ondulam como uma onda sonora quando a página rola ----
+    var chars = [], tE = 0, tPh = 0, tRaf = 0, lastY = window.pageYOffset, splitting = false;
+    function splitTitle() {
+      if (!title || reduce || title.querySelector('.omh__c')) return;
+      splitting = true;
+      title.setAttribute('aria-label', (title.innerText || title.textContent).replace(/\s+/g, ' ').trim());
+      var idx = 0;
+      (function walk(node) {
+        [].slice.call(node.childNodes).forEach(function (n) {
+          if (n.nodeType === 3) {
+            var frag = document.createDocumentFragment();
+            n.nodeValue.split(/(\s+)/).forEach(function (part) {
+              if (!part) return;
+              if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(' ')); return; }
+              var w = document.createElement('span'); w.className = 'omh__w'; w.setAttribute('aria-hidden', 'true');
+              Array.from(part).forEach(function (c) {
+                var ch = document.createElement('span'); ch.className = 'omh__c'; ch.textContent = c; idx++; w.appendChild(ch);
+              });
+              frag.appendChild(w);
+            });
+            node.replaceChild(frag, n);
+          } else if (n.nodeType === 1 && n.tagName !== 'BR') walk(n);
+        });
+      })(title);
+      chars = [].slice.call(title.querySelectorAll('.omh__c'));
+      splitting = false;
+    }
+    function tTick() {
+      tRaf = 0;
+      tE *= 0.91; tPh += 0.22 * tE;
+      var amp = tE * (window.innerWidth <= 600 ? 8 : 13), on = tE > 0.003;
+      for (var i = 0; i < chars.length; i++) {
+        var y = Math.sin(i * 0.55 - tPh) * amp * (0.55 + 0.45 * Math.sin(i * 0.19 + tPh * 0.5));
+        chars[i].style.transform = on ? 'translate3d(0,' + y.toFixed(2) + 'px,0)' : '';
+      }
+      if (on) tRaf = requestAnimationFrame(tTick);
+    }
+    function onScrollTitle() {
+      var y = window.pageYOffset, dy = y - lastY; lastY = y;
+      if (!chars.length || reduce || scrollK >= 1) return;
+      tE = Math.min(1, tE + Math.abs(dy) * 0.012); tPh += dy * 0.04;
+      if (!tRaf) tRaf = requestAnimationFrame(tTick);
+    }
+    if (title && 'MutationObserver' in window) {
+      // se o texto mudar (troca de idioma), divide de novo em letras
+      var mo = new MutationObserver(function () { if (!splitting) splitTitle(); chars = [].slice.call(title.querySelectorAll('.omh__c')); });
+      mo.observe(title, { childList: true });
+    }
+    splitTitle();
+    window.addEventListener('scroll', onScrollTitle, { passive: true });
 
     if (cfg.mouse) {
       root.addEventListener('pointermove', function (e) {
