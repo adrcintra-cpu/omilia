@@ -70,8 +70,8 @@ Para usar o banner sem narrativa (ciclo automático de 15 s), adicione `data-omh
 - **Onda reta em toda a largura**, centralizada, mais suave atrás dos textos para mantê-los legíveis.
 - **Título:** ao rolar a página, as letras ondulam como uma onda sonora e voltam ao lugar quando a rolagem para.
 - **Mouse:** a onda cresce perto do cursor e as camadas fazem parallax. **Scroll:** a amplitude diminui ao descer.
-- **Os de vidro líquido:** Os grandes do logo Omilia, em vidro com refração. Com a página parada eles só flutuam; ao rolar, ganham impulso, giram, esticam, balançam, se deslocam em profundidades diferentes (parallax) e mandam pulsos pela onda.
-  Eles fogem do cursor, batem uns nos outros, balançam como gelatina, podem ser **arrastados e arremessados**,
+- **Os de vidro líquido:** Os do logo Omilia, em vidro com refração. Com a página parada eles só flutuam; ao rolar, ganham impulso, giram, se deslocam em profundidades diferentes (parallax) e mandam pulsos pela onda.
+  Eles fogem do cursor, batem uns nos outros, podem ser **arrastados e arremessados**,
   e um clique num O manda um pulso pela onda. A onda também cresce onde um O passa por cima dela.
   A refração completa aparece no Chrome e no Edge; Safari e Firefox mostram o vidro desfocado, sem distorção.
 

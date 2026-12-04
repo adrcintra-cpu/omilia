@@ -217,7 +217,7 @@
     scroll: true,         // reduz a amplitude ao rolar
     staticAt: 4.8,        // instante (0–15) desenhado na versão estática (reduced motion)
     glass: { desktop: 5, tablet: 4, mobile: 3 },        // Os de vidro líquido
-    glassSize: [300, 640],  // altura mínima e máxima de cada O, em px (desktop)
+    glassSize: [150, 320],  // altura mínima e máxima de cada O, em px (desktop)
     glassSpeed: 1,          // deriva lenta quando a página está parada
     glassScroll: 1,         // força dos efeitos dos Os ao rolar a página
     story: true             // narrativa guiada pela rolagem (Escutar → Compreender → Resolver → Aprender)
@@ -604,11 +604,9 @@
       placeAll();
     }
     function placeO(o) {
-      var sp = Math.sqrt(o.vx * o.vx + o.vy * o.vy), a = Math.atan2(o.vy, o.vx) * 180 / Math.PI;
-      var st = Math.min(0.2, sp / 1600), wb = o.wob * Math.sin(gt * 11 + o.ph) * 0.5;
+      // sem deformação: o O só se desloca e gira, mantendo sempre a forma do logo
       var py = o.y - o.h / 2 - sY * (o.d - 0.4) * 0.45;
-      o.el.style.transform = 'translate3d(' + (o.x - o.w / 2).toFixed(1) + 'px,' + py.toFixed(1) + 'px,0) rotate(' + a.toFixed(1) +
-        'deg) scale(' + (1 + st + wb).toFixed(3) + ',' + (1 - st * 0.8 - wb).toFixed(3) + ') rotate(' + (o.r - a).toFixed(1) + 'deg)';
+      o.el.style.transform = 'translate3d(' + (o.x - o.w / 2).toFixed(1) + 'px,' + py.toFixed(1) + 'px,0) rotate(' + o.r.toFixed(1) + 'deg)';
     }
     function placeAll() { for (var i = 0; i < Os.length; i++) placeO(Os[i]); }
     function glassStep(dt) {
