@@ -56,7 +56,7 @@ O banner fica fixo na tela enquanto a pessoa rola, e cada trecho da rolagem cont
 1. **Escutar:** a onda é uma linha reta; pulsos de "voz" percorrem a linha.
 2. **Compreender:** a linha vira gráfico e surgem os pontos de conexão.
 3. **Resolver:** a onda se divide nos fluxos Voice Agents, Chat Agents, Authentication Agents e CSR CoPilot.
-4. **Aprender:** os fluxos se juntam e uma luz percorre a estrutura.
+4. **Aprender:** os fluxos se juntam, uma luz percorre a estrutura e, no fim, a onda se abre de novo nos quatro agentes (Voice Agents, Chat Agents, Authentication Agents e CSR CoPilot), agora em destaque, em palcos de vidro líquido.
 5. **Mensagem principal:** "Cada conversa. Mais inteligência. Melhores experiências."
 
 Em volta da onda aparecem **usuários conectados ao gráfico**: linhas saem da onda até cada pessoa, com pulsos de dados.

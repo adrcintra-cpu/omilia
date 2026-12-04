@@ -60,9 +60,10 @@
       line: 0.03 + 0.97 * ss(0.05, 0.32, p),                    // de linha reta a gráfico
       L: 1 - ss(0.16, 0.26, p), xf: ((t * 0.3) % 1.4) - 0.2,     // escuta: pulsos percorrendo a linha
       N: ss(0.21, 0.32, p) - ss(0.44, 0.52, p),
-      B: ss(0.42, 0.53, p) - ss(0.62, 0.7, p),
-      R: ss(0.6, 0.64, p) * (1 - ss(0.78, 0.84, p)), xr: -0.12 + 1.24 * ss(0.62, 0.8, p),
-      O: ss(0.64, 0.8, p)
+      B: Math.max(ss(0.42, 0.53, p) - ss(0.6, 0.67, p), ss(0.72, 0.79, p) - ss(0.84, 0.9, p)),
+      G: ss(0.72, 0.79, p) - ss(0.84, 0.9, p),                  // fim de Aprender: os agentes em destaque, em vidro líquido
+      R: ss(0.6, 0.63, p) * (1 - ss(0.7, 0.74, p)), xr: -0.12 + 1.24 * ss(0.61, 0.72, p),
+      O: ss(0.64, 0.78, p)
     };
   }
 
@@ -128,12 +129,15 @@
       var A = cfg.amplitude * S.amp * (1 - 0.62 * scr) * iA * (S.line === undefined ? 1 : S.line);
       var mid = H * 0.5 + m.y * H * 0.03;
       var span = x1 - x0, ab = H * 0.3 * A, ar = H * 0.2 * A;
+      var big = story && S.G > 0.35;
+      if (big !== root.classList.contains('omh--agents')) root.classList.toggle('omh--agents', big);
+      if (S.B > 0.01) { flowW = flows.map(function (f) { return f.offsetWidth; }); flowH = flows.map(function (f) { return f.offsetHeight; }); }
       var maxW = 0; flowW.forEach(function (w) { if (w > maxW) maxW = w; });
       var fe = clamp(1 - (maxW + 30) / span, 0.5, 0.86);
       var split = mode === 'mobile' ? 0.3 : (window.innerWidth > 900 ? 0.6 : 0.42);
       var xc = (x0 + x1) / 2, half = (x1 - x0) / 2 * iL, xa = xc - half, xz = xc + half;
       var sEnd = 1 - S.B * (1 - fe), sBold = 1 - S.B * (1 - split - 0.04);
-      var fy = H * (mode === 'mobile' ? 0.2 : 0.19);
+      var fy = H * (mode === 'mobile' ? 0.2 : (story && S.G > 0.01 ? 0.2 : 0.19));
 
       // onda reta, centralizada; um pouco mais suave atrás dos textos
       var wide = window.innerWidth > 900;
@@ -220,7 +224,7 @@
       for (var ui = 0; ui < users.length; ui++) {
         var U = users[ui];
         if (U.hid) continue;
-        var on = story ? (spT >= ui * 0.025 && spT < 0.8) : (u >= 0.4 + ui * 0.5 && u < 12);
+        var on = story ? (spT >= ui * 0.025 && spT < 0.72) : (u >= 0.4 + ui * 0.5 && u < 12);
         U.a = dt > 0 ? U.a + ((on ? 1 : 0) - U.a) * Math.min(1, dt * 3) : (on ? 1 : 0);
         U.el.classList.toggle('is-on', on);
         if (U.a < 0.01) continue;

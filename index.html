@@ -432,6 +432,20 @@ footer .dev-link{display:inline-flex}footer .dev-link:focus-visible{outline:2px 
   transition:border-color .35s,background-color .35s,transform .45s var(--omh-ease);will-change:transform,opacity}
 .omh__flow.is-on{visibility:visible;pointer-events:auto}
 .omh__flow:hover{border-color:var(--omh-raspberry);background:rgba(48,32,100,.8)}
+/* fim de Aprender: os quatro agentes em destaque, em palcos de vidro líquido */
+.omh__flow{transition:border-color .35s,background-color .35s,transform .45s var(--omh-ease),padding .6s var(--omh-ease),font-size .6s var(--omh-ease),gap .6s var(--omh-ease),box-shadow .6s}
+.omh--agents .omh__flow{text-shadow:0 1px 12px rgba(20,10,50,.55);gap:16px;padding:13px 30px 13px 13px;font-size:clamp(16px,1.45vw,22px);letter-spacing:0;
+  background:linear-gradient(140deg,rgba(255,255,255,.24) 0%,rgba(255,255,255,.06) 42%,rgba(255,255,255,.03) 62%,rgba(242,61,126,.16) 100%);
+  border:1px solid rgba(255,255,255,.5);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -14px 30px rgba(85,255,198,.10),inset 10px 0 24px rgba(255,255,255,.06),0 22px 60px rgba(20,10,50,.42),0 0 0 6px rgba(255,255,255,.04);
+  -webkit-backdrop-filter:blur(12px) saturate(1.5) brightness(1.12);backdrop-filter:blur(12px) saturate(1.5) brightness(1.12);
+  backdrop-filter:url(#omh-lg) blur(4px) saturate(1.5) brightness(1.15)}
+.omh__flow::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .6s;
+  background:radial-gradient(70% 90% at 22% 0%,rgba(255,255,255,.45),transparent 55%),radial-gradient(50% 80% at 92% 110%,rgba(85,255,198,.22),transparent 60%)}
+.omh--agents .omh__flow::before{opacity:1}
+.omh--agents .omh__ico{width:48px;height:48px;background:rgba(85,255,198,.16);box-shadow:inset 0 0 0 1px rgba(85,255,198,.45),0 0 24px rgba(85,255,198,.25)}
+.omh--agents .omh__ico svg{width:24px;height:24px}
+.omh--agents .omh__flow:hover{transform:scale(1.04)}
 .omh__ico{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;flex:none;
   background:rgba(85,255,198,.12);color:var(--omh-mint);transition:transform .45s var(--omh-ease),background-color .35s}
 .omh__ico svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -558,6 +572,9 @@ footer .dev-link{display:inline-flex}footer .dev-link:focus-visible{outline:2px 
   .omh__desc{font-size:15px;margin-bottom:18px}
   .omh__btn{justify-content:center}
   .omh__flow{font-size:11px;padding:5px 10px 5px 5px;gap:7px}
+  .omh--agents .omh__flow{font-size:13px;padding:7px 14px 7px 7px;gap:9px}
+  .omh--agents .omh__ico{width:28px;height:28px}
+  .omh--agents .omh__ico svg{width:15px;height:15px}
   .omh__ico{width:22px;height:22px}
   .omh__ico svg{width:13px;height:13px}
   .omh__bubble{display:none}
@@ -794,9 +811,10 @@ dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.classList.contains(
       line: 0.03 + 0.97 * ss(0.05, 0.32, p),                    // de linha reta a gráfico
       L: 1 - ss(0.16, 0.26, p), xf: ((t * 0.3) % 1.4) - 0.2,     // escuta: pulsos percorrendo a linha
       N: ss(0.21, 0.32, p) - ss(0.44, 0.52, p),
-      B: ss(0.42, 0.53, p) - ss(0.62, 0.7, p),
-      R: ss(0.6, 0.64, p) * (1 - ss(0.78, 0.84, p)), xr: -0.12 + 1.24 * ss(0.62, 0.8, p),
-      O: ss(0.64, 0.8, p)
+      B: Math.max(ss(0.42, 0.53, p) - ss(0.6, 0.67, p), ss(0.72, 0.79, p) - ss(0.84, 0.9, p)),
+      G: ss(0.72, 0.79, p) - ss(0.84, 0.9, p),                  // fim de Aprender: os agentes em destaque, em vidro líquido
+      R: ss(0.6, 0.63, p) * (1 - ss(0.7, 0.74, p)), xr: -0.12 + 1.24 * ss(0.61, 0.72, p),
+      O: ss(0.64, 0.78, p)
     };
   }
 
@@ -862,12 +880,15 @@ dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.classList.contains(
       var A = cfg.amplitude * S.amp * (1 - 0.62 * scr) * iA * (S.line === undefined ? 1 : S.line);
       var mid = H * 0.5 + m.y * H * 0.03;
       var span = x1 - x0, ab = H * 0.3 * A, ar = H * 0.2 * A;
+      var big = story && S.G > 0.35;
+      if (big !== root.classList.contains('omh--agents')) root.classList.toggle('omh--agents', big);
+      if (S.B > 0.01) { flowW = flows.map(function (f) { return f.offsetWidth; }); flowH = flows.map(function (f) { return f.offsetHeight; }); }
       var maxW = 0; flowW.forEach(function (w) { if (w > maxW) maxW = w; });
       var fe = clamp(1 - (maxW + 30) / span, 0.5, 0.86);
       var split = mode === 'mobile' ? 0.3 : (window.innerWidth > 900 ? 0.6 : 0.42);
       var xc = (x0 + x1) / 2, half = (x1 - x0) / 2 * iL, xa = xc - half, xz = xc + half;
       var sEnd = 1 - S.B * (1 - fe), sBold = 1 - S.B * (1 - split - 0.04);
-      var fy = H * (mode === 'mobile' ? 0.2 : 0.19);
+      var fy = H * (mode === 'mobile' ? 0.2 : (story && S.G > 0.01 ? 0.2 : 0.19));
 
       // onda reta, centralizada; um pouco mais suave atrás dos textos
       var wide = window.innerWidth > 900;
@@ -954,7 +975,7 @@ dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.classList.contains(
       for (var ui = 0; ui < users.length; ui++) {
         var U = users[ui];
         if (U.hid) continue;
-        var on = story ? (spT >= ui * 0.025 && spT < 0.8) : (u >= 0.4 + ui * 0.5 && u < 12);
+        var on = story ? (spT >= ui * 0.025 && spT < 0.72) : (u >= 0.4 + ui * 0.5 && u < 12);
         U.a = dt > 0 ? U.a + ((on ? 1 : 0) - U.a) * Math.min(1, dt * 3) : (on ? 1 : 0);
         U.el.classList.toggle('is-on', on);
         if (U.a < 0.01) continue;
