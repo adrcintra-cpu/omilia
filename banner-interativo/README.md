@@ -55,7 +55,7 @@ ou, antes do script: `<script>window.OMH_CONFIG = { cycle: 18, intensity: 0.9 };
 O banner fica fixo na tela enquanto a pessoa rola, e cada trecho da rolagem conta uma etapa:
 1. **Escutar:** a onda é uma linha reta; pulsos de "voz" percorrem a linha.
 2. **Compreender:** a linha vira gráfico e surgem os pontos de conexão.
-3. **Resolver:** a onda se divide nos fluxos Voice Agents, Chat Agents, Authentication Agents e CSR CoPilot.
+3. **Resolver:** a onda se divide nos fluxos Voice Agents, Chat Agents, Authentication Agents e CSR CoPilot, em palcos de vidro líquido. Quando a resolução chega a cada agente pelo fluxo, aparece um check verde com "Resolvido", um de cada vez.
 4. **Aprender:** os fluxos se juntam, uma luz percorre a estrutura e, no fim, a onda se abre de novo nos quatro agentes (Voice Agents, Chat Agents, Authentication Agents e CSR CoPilot), agora em destaque, em palcos de vidro líquido.
 5. **Mensagem principal:** "Cada conversa. Mais inteligência. Melhores experiências."
 
@@ -78,6 +78,7 @@ Para usar o banner sem narrativa (ciclo automático de 15 s), adicione `data-omh
 - **Os de vidro líquido:** Os do logo Omilia, em vidro com refração. Com a página parada eles só flutuam; ao rolar, ganham impulso, giram, se deslocam em profundidades diferentes (parallax) e mandam pulsos pela onda.
   Eles fogem do cursor, batem uns nos outros, podem ser **arrastados e arremessados**,
   e um clique num O manda um pulso pela onda. A onda também cresce onde um O passa por cima dela.
+  Os Os passam sempre por trás de textos, ícones, rótulos e usuários.
   O efeito de vidro (lente que amplia e desloca a onda e o fundo) é desenhado em canvas, então aparece igual em Chrome, Safari, Firefox e Edge.
 
 ## Acessibilidade e desempenho

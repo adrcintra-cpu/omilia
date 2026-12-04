@@ -48,6 +48,25 @@
 .omh__flow:hover{border-color:var(--omh-raspberry);background:rgba(48,32,100,.8)}
 /* fim de Aprender: os quatro agentes em destaque, em palcos de vidro líquido */
 .omh__flow{transition:border-color .35s,background-color .35s,transform .45s var(--omh-ease),padding .6s var(--omh-ease),font-size .6s var(--omh-ease),gap .6s var(--omh-ease),box-shadow .6s}
+.omh[data-ch="2"] .omh__flow{gap:12px;padding:9px 18px 9px 9px;font-size:clamp(14px,1.1vw,16px);text-shadow:0 1px 10px rgba(20,10,50,.5);
+  background:linear-gradient(140deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.06) 42%,rgba(255,255,255,.03) 62%,rgba(85,255,198,.12) 100%);
+  border:1px solid rgba(255,255,255,.45);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -12px 26px rgba(85,255,198,.10),0 18px 46px rgba(20,10,50,.38);
+  -webkit-backdrop-filter:blur(12px) saturate(1.5) brightness(1.12);backdrop-filter:blur(12px) saturate(1.5) brightness(1.12)}
+.omh[data-ch="2"] .omh__flow::before{opacity:1}
+.omh[data-ch="2"] .omh__ico{width:38px;height:38px;background:rgba(85,255,198,.16);box-shadow:inset 0 0 0 1px rgba(85,255,198,.4)}
+.omh[data-ch="2"] .omh__ico svg{width:19px;height:19px}
+/* Resolver: cada agente ganha um check quando a resolução chega pelo fluxo */
+.omh__done{display:inline-flex;align-items:center;gap:7px;max-width:0;opacity:0;overflow:hidden;margin-left:-6px;
+  font-size:.78em;font-weight:700;letter-spacing:.02em;color:var(--omh-mint);white-space:nowrap;
+  transition:max-width .7s var(--omh-ease),opacity .4s,margin .7s var(--omh-ease)}
+.omh__done svg{flex:none;width:1.5em;height:1.5em;fill:none;stroke:var(--omh-mint);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;border-radius:50%}
+.omh__done circle{stroke-dasharray:60;stroke-dashoffset:60;transition:stroke-dashoffset .7s var(--omh-ease) .1s;fill:rgba(85,255,198,.12)}
+.omh__done path{stroke-dasharray:16;stroke-dashoffset:16;transition:stroke-dashoffset .45s var(--omh-ease) .55s}
+.omh[data-ch="2"] .omh__flow.is-done .omh__done{max-width:160px;opacity:1;margin-left:4px}
+.omh[data-ch="2"] .omh__flow.is-done .omh__done circle,.omh[data-ch="2"] .omh__flow.is-done .omh__done path{stroke-dashoffset:0}
+.omh[data-ch="2"] .omh__flow.is-done{border-color:rgba(85,255,198,.6);animation:omhDone .9s var(--omh-ease)}
+@keyframes omhDone{0%{box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 0 0 0 rgba(85,255,198,.55),0 18px 46px rgba(20,10,50,.38)}100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 0 0 18px rgba(85,255,198,0),0 18px 46px rgba(20,10,50,.38)}}
 .omh--agents .omh__flow{text-shadow:0 1px 12px rgba(20,10,50,.55);gap:16px;padding:13px 30px 13px 13px;font-size:clamp(16px,1.45vw,22px);letter-spacing:0;
   background:linear-gradient(140deg,rgba(255,255,255,.24) 0%,rgba(255,255,255,.06) 42%,rgba(255,255,255,.03) 62%,rgba(242,61,126,.16) 100%);
   border:1px solid rgba(255,255,255,.5);
@@ -149,6 +168,8 @@
 /* ---- Os de vidro líquido ---- */
 .omh__defs{position:absolute;width:0;height:0;overflow:hidden}
 .omh__glass{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+/* rótulos e usuários ficam acima dos Os de vidro: os Os nunca passam na frente de ícones e textos */
+.omh__hud{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
 .omh__gcv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .omh__o{position:absolute;left:0;top:0;pointer-events:auto;cursor:grab;touch-action:none;transform-origin:50% 50%;will-change:transform;
   -webkit-clip-path:url(#omh-oclip);clip-path:url(#omh-oclip)}
@@ -183,11 +204,14 @@
   .omh__desc{font-size:15px;margin-bottom:18px}
   .omh__btn{justify-content:center}
   .omh__flow{font-size:11px;padding:5px 10px 5px 5px;gap:7px}
-  .omh--agents .omh__flow{font-size:13px;padding:7px 14px 7px 7px;gap:9px}
+  .omh--agents .omh__flow,.omh[data-ch="2"] .omh__flow{font-size:12px;padding:6px 12px 6px 6px;gap:8px}
+  .omh[data-ch="2"] .omh__ico{width:26px;height:26px}
+  .omh[data-ch="2"] .omh__ico svg{width:14px;height:14px}
   .omh--agents .omh__ico{width:28px;height:28px}
   .omh--agents .omh__ico svg{width:15px;height:15px}
   .omh__ico{width:22px;height:22px}
   .omh__ico svg{width:13px;height:13px}
+  .omh__done-t{display:none}
   .omh__bubble{display:none}
   .omh__av{width:34px;height:34px}
   .omh__av>svg{width:18px;height:18px}

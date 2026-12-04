@@ -133,7 +133,7 @@
       if (big !== root.classList.contains('omh--agents')) root.classList.toggle('omh--agents', big);
       if (S.B > 0.01) { flowW = flows.map(function (f) { return f.offsetWidth; }); flowH = flows.map(function (f) { return f.offsetHeight; }); }
       var maxW = 0; flowW.forEach(function (w) { if (w > maxW) maxW = w; });
-      var fe = clamp(1 - (maxW + 30) / span, 0.5, 0.86);
+      var fe = clamp(1 - (maxW + 30) / span, mode === 'mobile' ? 0.3 : 0.5, 0.86);
       var split = mode === 'mobile' ? 0.3 : (window.innerWidth > 900 ? 0.6 : 0.42);
       var xc = (x0 + x1) / 2, half = (x1 - x0) / 2 * iL, xa = xc - half, xz = xc + half;
       var sEnd = 1 - S.B * (1 - fe), sBold = 1 - S.B * (1 - split - 0.04);
@@ -215,9 +215,11 @@
         ctx.stroke();
       }
 
+      // deslocamento do palco dentro do banner (rótulos e usuários ficam numa camada acima dos Os)
+      var prc = pin.getBoundingClientRect(), src = stage.getBoundingClientRect(), hx = src.left - prc.left, hy = src.top - prc.top;
       // usuários conectados ao gráfico de som
       var wideU = window.innerWidth > 900;
-      var UX = wideU ? [0.47, 0.57, 0.68, 0.78] : (mode === 'mobile' ? [0.12, 0.46, 0.82, 0.9] : [0.14, 0.38, 0.62, 0.86]);
+      var UX = wideU ? [0.44, 0.54, 0.64, 0.74] : (mode === 'mobile' ? [0.12, 0.46, 0.82, 0.9] : [0.14, 0.38, 0.62, 0.86]);
       var UY = wideU ? [-0.38, 0.36, -0.4, 0.37] : [-0.34, 0.33, -0.34, 0.33];
       if ((fcount++ % 30) === 0) users.forEach(function (U) { U.w = U.el.offsetWidth; });
       var avR = mode === 'mobile' ? 17 : 23;
@@ -225,12 +227,13 @@
         var U = users[ui];
         if (U.hid) continue;
         var on = story ? (spT >= ui * 0.025 && spT < 0.72) : (u >= 0.4 + ui * 0.5 && u < 12);
+        if (mode === 'mobile' && curCh === 2) on = false;
         U.a = dt > 0 ? U.a + ((on ? 1 : 0) - U.a) * Math.min(1, dt * 3) : (on ? 1 : 0);
         U.el.classList.toggle('is-on', on);
         if (U.a < 0.01) continue;
         var ux = W * UX[ui], uy = mid + H * UY[ui] + Math.sin(clock * 0.9 + ui * 1.7) * 5;
         var lft = U.side === 'r' ? ux - (U.w - avR) : ux - avR;
-        U.el.style.transform = 'translate3d(' + lft.toFixed(1) + 'px,' + (uy - avR).toFixed(1) + 'px,0)';
+        U.el.style.transform = 'translate3d(' + (lft + hx).toFixed(1) + 'px,' + (uy - avR + hy).toFixed(1) + 'px,0)';
         var su = clamp((ux - x0) / span, 0.02, 0.98), wy;
         if (su > sBold - 0.02 && S.B > 0.02) wy = lineY(su, uy < mid ? 0.12 : 0.88); else wy = boldY(su);
         var wx = x0 + su * span, ey = uy + (uy < wy ? avR : -avR);
@@ -320,10 +323,16 @@
       for (var n = 0; n < flows.length; n++) {
         var el = flows[n];
         el.classList.toggle('is-on', o > 0.01);
+        // Resolver: o check aparece quando a resolução chega ao agente, um de cada vez
+        var dn = story ? (curCh === 2 && (sp - 0.4) / 0.2 > 0.28 + n * 0.13) : (u > 7 + n * 0.45 && u < 9.6);
+        if (dn !== el.classList.contains('is-done')) el.classList.toggle('is-done', dn);
+        // Resolver: o check aparece quando a resolução chega ao agente, um de cada vez
+        var dn = story ? (curCh === 2 && (sp - 0.4) / 0.2 > 0.28 + n * 0.13) : (u > 7 + n * 0.45 && u < 9.6);
+        if (dn !== el.classList.contains('is-done')) el.classList.toggle('is-done', dn);
         if (o > 0.01) {
           var lxp = x0 + span * fe + 14 - (1 - o) * 18, lyp = mid + (n - 1.5) * fy - (flowH[n] || 0) / 2;
           el.style.opacity = o.toFixed(3);
-          el.style.transform = 'translate3d(' + lxp.toFixed(1) + 'px,' + lyp.toFixed(1) + 'px,0)';
+          el.style.transform = 'translate3d(' + (lxp + hx).toFixed(1) + 'px,' + (lyp + hy).toFixed(1) + 'px,0)';
         } else el.style.opacity = '0';
       }
 
