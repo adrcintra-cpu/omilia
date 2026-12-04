@@ -26,6 +26,8 @@
 .omh *,.omh *::before,.omh *::after{box-sizing:border-box}
 .omh__bg{position:absolute;inset:0;z-index:0;pointer-events:none;
   background:radial-gradient(60% 70% at 78% 52%,rgba(242,61,126,.20),transparent 70%),radial-gradient(45% 60% at 12% 30%,rgba(48,39,96,.85),transparent 75%)}
+.omh__bg::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.22) 1px,transparent 1.3px);background-size:30px 30px;opacity:.45;
+  -webkit-mask-image:radial-gradient(70% 62% at 66% 50%,#000 0%,transparent 78%);mask-image:radial-gradient(70% 62% at 66% 50%,#000 0%,transparent 78%)}
 .omh__bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(40,31,86,.78) 0%,rgba(40,31,86,.35) 38%,transparent 60%)}
 
 /* ---- palco da animação ---- */
@@ -48,6 +50,34 @@
   background:rgba(85,255,198,.12);color:var(--omh-mint);transition:transform .45s var(--omh-ease),background-color .35s}
 .omh__ico svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .omh__flow:hover .omh__ico{transform:rotate(-8deg) scale(1.1);background:rgba(85,255,198,.22)}
+
+/* ---- usuários conectados ao gráfico de som ---- */
+.omh__users{position:absolute;inset:0;margin:0;padding:0;list-style:none;pointer-events:none}
+.omh__user{position:absolute;left:0;top:0;display:flex;align-items:center;gap:10px;opacity:0;visibility:hidden;
+  transition:opacity .6s var(--omh-ease),visibility 0s linear .6s;will-change:transform}
+.omh__user.is-on{opacity:1;visibility:visible;transition:opacity .6s var(--omh-ease),visibility 0s}
+.omh__user[data-side="r"]{flex-direction:row-reverse}
+.omh__av{position:relative;flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;
+  background:linear-gradient(140deg,#5c3694,#F23D7E);box-shadow:0 0 0 1px rgba(255,255,255,.35),0 8px 24px rgba(20,10,50,.35);pointer-events:auto;transition:transform .45s var(--omh-ease)}
+.omh__av>svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round}
+.omh__av:hover{transform:scale(1.12)}
+.omh__av::before,.omh__av::after{content:"";position:absolute;inset:-1px;border-radius:50%;border:1px solid rgba(255,255,255,.55);opacity:0;pointer-events:none}
+.omh[data-ch="0"] .omh__av::before,.omh[data-ch="0"] .omh__av::after{animation:omhRing 2.2s var(--omh-ease) infinite}
+.omh[data-ch="0"] .omh__av::after{animation-delay:1.1s}
+@keyframes omhRing{0%{transform:scale(1);opacity:.7}100%{transform:scale(2.3);opacity:0}}
+.omh__ch-ico{position:absolute;right:-4px;bottom:-4px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#1f1648;border:1px solid rgba(85,255,198,.5);color:var(--omh-mint)}
+.omh__ch-ico svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.omh__bubble{display:grid;font-size:12.5px;line-height:1.3;color:#fff;padding:8px 13px;border-radius:12px;
+  background:rgba(32,22,72,.6);border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  box-shadow:0 10px 30px rgba(20,10,50,.25);transition:border-color .4s}
+.omh__say{grid-area:1/1;display:flex;align-items:center;gap:6px;white-space:nowrap;opacity:0;transform:translateY(6px);transition:opacity .45s var(--omh-ease),transform .6s var(--omh-ease)}
+.omh__say[data-ch="0"]{font-style:italic}
+.omh__say[data-ch="1"]{font-weight:700;letter-spacing:.01em}
+.omh__say svg{width:14px;height:14px;flex:none;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.omh__ok{stroke:var(--omh-mint)}.omh__lrn{stroke:var(--omh-raspberry)}
+.omh[data-ch="0"] .omh__say[data-ch="0"],.omh[data-ch="1"] .omh__say[data-ch="1"],.omh[data-ch="2"] .omh__say[data-ch="2"],.omh[data-ch="3"] .omh__say[data-ch="3"]{opacity:1;transform:none;transition-delay:.15s}
+.omh[data-ch="2"] .omh__bubble{border-color:rgba(85,255,198,.45)}
+.omh[data-ch="3"] .omh__bubble{border-color:rgba(242,61,126,.5)}
 
 /* ---- etapas do ciclo ---- */
 .omh__steps{position:absolute;right:max(5%,24px);bottom:34px;z-index:4;display:flex;gap:22px;margin:0;padding:0;list-style:none;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.42)}
@@ -144,6 +174,10 @@
   .omh__flow{font-size:11px;padding:5px 10px 5px 5px;gap:7px}
   .omh__ico{width:22px;height:22px}
   .omh__ico svg{width:13px;height:13px}
+  .omh__bubble{display:none}
+  .omh__av{width:34px;height:34px}
+  .omh__av>svg{width:18px;height:18px}
+  .omh__user:nth-child(4){display:none}
   .omh__steps{gap:10px;letter-spacing:.08em}
 }
 @media (prefers-reduced-motion:reduce){

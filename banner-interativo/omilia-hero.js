@@ -77,6 +77,8 @@
     var ctx = cv && cv.getContext && cv.getContext('2d');
     if (!stage || !ctx) return;
     var flows = [].slice.call(root.querySelectorAll('.omh__flow'));
+    var users = [].slice.call(root.querySelectorAll('.omh__user')).map(function (el) { return { el: el, a: 0, w: 0, hid: false, side: el.getAttribute('data-side') }; });
+    var fcount = 0, lastCh = -1;
     var steps = [].slice.call(root.querySelectorAll('.omh__steps li'));
     var btn = root.querySelector('.omh__toggle');
     var titles = [].slice.call(root.querySelectorAll('.omh__ttl'));
@@ -105,6 +107,7 @@
       for (var i = 0; i < np; i++) parts.push({ x: Math.random(), y: Math.random() - 0.5, v: 0.004 + Math.random() * 0.012, r: 0.6 + Math.random() * 1.3, a: 0.15 + Math.random() * 0.35, ph: Math.random() * TAU });
       flowW = flows.map(function (f) { return f.offsetWidth; });
       flowH = flows.map(function (f) { return f.offsetHeight; });
+      users.forEach(function (U) { U.hid = getComputedStyle(U.el).display === 'none'; U.w = U.el.offsetWidth; });
       if (!raf) frame(0);
     }
 
@@ -113,6 +116,8 @@
       var u = reduce ? cfg.staticAt : tc / cyc * 15, tau = TAU * u / 15;
       if (story) { sp = reduce ? spT : sp + (spT - sp) * Math.min(1, dt * 5 || 1); tau = TAU * tc / cyc; }
       var S = story ? storyPhases(sp, clock) : phases(u);
+      var curCh = story ? Math.min(4, Math.floor(spT / 0.2 + 1e-6)) : Math.min(4, Math.floor(u / 3));
+      if (curCh !== lastCh) { lastCh = curCh; root.setAttribute('data-ch', String(curCh)); fcount = 0; }
       glassStep(dt);
       bumps = glassBumps();
       var k = Math.min(1, dt * 4);
@@ -205,6 +210,48 @@
         }
         ctx.stroke();
       }
+
+      // usuários conectados ao gráfico de som
+      var wideU = window.innerWidth > 900;
+      var UX = wideU ? [0.47, 0.57, 0.68, 0.78] : (mode === 'mobile' ? [0.12, 0.46, 0.82, 0.9] : [0.14, 0.38, 0.62, 0.86]);
+      var UY = wideU ? [-0.38, 0.36, -0.4, 0.37] : [-0.34, 0.33, -0.34, 0.33];
+      if ((fcount++ % 30) === 0) users.forEach(function (U) { U.w = U.el.offsetWidth; });
+      var avR = mode === 'mobile' ? 17 : 23;
+      for (var ui = 0; ui < users.length; ui++) {
+        var U = users[ui];
+        if (U.hid) continue;
+        var on = story ? (spT >= ui * 0.025 && spT < 0.8) : (u >= 0.4 + ui * 0.5 && u < 12);
+        U.a = dt > 0 ? U.a + ((on ? 1 : 0) - U.a) * Math.min(1, dt * 3) : (on ? 1 : 0);
+        U.el.classList.toggle('is-on', on);
+        if (U.a < 0.01) continue;
+        var ux = W * UX[ui], uy = mid + H * UY[ui] + Math.sin(clock * 0.9 + ui * 1.7) * 5;
+        var lft = U.side === 'r' ? ux - (U.w - avR) : ux - avR;
+        U.el.style.transform = 'translate3d(' + lft.toFixed(1) + 'px,' + (uy - avR).toFixed(1) + 'px,0)';
+        var su = clamp((ux - x0) / span, 0.02, 0.98), wy;
+        if (su > sBold - 0.02 && S.B > 0.02) wy = lineY(su, uy < mid ? 0.12 : 0.88); else wy = boldY(su);
+        var wx = x0 + su * span, ey = uy + (uy < wy ? avR : -avR);
+        var bx1 = wx, by1 = wy + (ey - wy) * 0.5, bx2 = ux, by2 = ey - (ey - wy) * 0.35;
+        var endC = curCh === 2 ? '85,255,198' : curCh === 3 ? '242,61,126' : '255,255,255';
+        var gU = ctx.createLinearGradient(wx, wy, ux, ey);
+        gU.addColorStop(0, 'rgba(255,255,255,.85)'); gU.addColorStop(1, 'rgba(' + endC + ',.75)');
+        ctx.globalAlpha = 0.6 * U.a; ctx.strokeStyle = gU; ctx.lineWidth = 1.1; ctx.setLineDash([3, 5]);
+        ctx.lineDashOffset = -clock * 18 * (curCh <= 1 ? -1 : 1);
+        ctx.beginPath(); ctx.moveTo(wx, wy); ctx.bezierCurveTo(bx1, by1, bx2, by2, ux, ey); ctx.stroke(); ctx.setLineDash([]);
+        ctx.globalAlpha = U.a; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(wx, wy, 2.8, 0, TAU); ctx.fill();
+        ctx.globalAlpha = 0.4 * U.a; ctx.strokeStyle = 'rgba(' + endC + ',1)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(wx, wy, 7, 0, TAU); ctx.stroke();
+        // pulsos de dados: da pessoa para a onda (escutar/compreender) e da onda para a pessoa (resolver/aprender)
+        ctx.globalCompositeOperation = 'lighter';
+        for (var kq2 = 0; kq2 < 2; kq2++) {
+          var tq = (clock * 0.5 + ui * 0.23 + kq2 * 0.5) % 1, tt = curCh <= 1 ? 1 - tq : tq, it = 1 - tt;
+          var qx2 = it * it * it * wx + 3 * it * it * tt * bx1 + 3 * it * tt * tt * bx2 + tt * tt * tt * ux;
+          var qy2 = it * it * it * wy + 3 * it * it * tt * by1 + 3 * it * tt * tt * by2 + tt * tt * tt * ey;
+          var gq = ctx.createRadialGradient(qx2, qy2, 0, qx2, qy2, 9);
+          gq.addColorStop(0, 'rgba(' + (curCh <= 1 ? '255,255,255' : endC) + ',.95)'); gq.addColorStop(1, 'rgba(' + endC + ',0)');
+          ctx.globalAlpha = U.a * Math.sin(Math.PI * tq); ctx.fillStyle = gq; ctx.fillRect(qx2 - 9, qy2 - 9, 18, 18);
+        }
+        ctx.globalCompositeOperation = 'source-over';
+      }
+      ctx.strokeStyle = grad;
 
       // Compreender: pontos de conexão
       if (S.N > 0.01 && iA > 0.99) {

@@ -59,6 +59,11 @@ O banner fica fixo na tela enquanto a pessoa rola, e cada trecho da rolagem cont
 4. **Aprender:** os fluxos se juntam e uma luz percorre a estrutura.
 5. **Mensagem principal:** "Cada conversa. Mais inteligência. Melhores experiências."
 
+Em volta da onda aparecem **usuários conectados ao gráfico**: linhas saem da onda até cada pessoa, com pulsos de dados.
+A fala de cada um muda a cada etapa: a frase do cliente (Escutar), a intenção identificada (Compreender),
+o problema resolvido (Resolver, já conectado aos fluxos dos agentes) e o aprendizado gerado (Aprender).
+Os textos dos usuários são exemplos ilustrativos e ficam no HTML (`.omh__say`), fáceis de trocar.
+
 O título e o texto mudam a cada etapa, e os botões ficam sempre visíveis. As etapas no canto inferior são clicáveis
 e levam direto ao capítulo. A rolagem não é bloqueada nem controlada: o banner só acompanha a posição da página.
 A altura do trecho de rolagem fica em `.omh--story{height:…}` no CSS (padrão: 3 telas a mais que o banner).
