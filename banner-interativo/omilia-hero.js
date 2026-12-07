@@ -115,7 +115,7 @@
     function frame(dt) {
       var cyc = cfg.cycle, tc = ((clock % cyc) + cyc) % cyc;
       var u = reduce ? cfg.staticAt : tc / cyc * 15, tau = TAU * u / 15;
-      if (story) { sp = reduce ? spT : sp + (spT - sp) * Math.min(1, dt * 2.4 || 1); tau = TAU * tc / cyc; }
+      if (story) { sp = reduce ? spT : sp + (spT - sp) * Math.min(1, dt * 1.5 || 1); tau = TAU * tc / cyc; }
       var S = story ? storyPhases(sp, clock) : phases(u);
       var curCh = story ? Math.min(4, Math.floor(sp / 0.2 + 1e-6)) : Math.min(4, Math.floor(u / 3));
       if (curCh !== lastCh) { lastCh = curCh; root.setAttribute('data-ch', String(curCh)); fcount = 0; }
@@ -228,7 +228,7 @@
         if (U.hid) continue;
         var on = story ? (sp >= ui * 0.025 && sp < 0.72) : (u >= 0.4 + ui * 0.5 && u < 12);
         if ((mode === 'mobile' && curCh === 2) || (story && S.G > 0.3)) on = false;
-        U.a = dt > 0 ? U.a + ((on ? 1 : 0) - U.a) * Math.min(1, dt * 3) : (on ? 1 : 0);
+        U.a = dt > 0 ? U.a + ((on ? 1 : 0) - U.a) * Math.min(1, dt * 1.8) : (on ? 1 : 0);
         U.el.classList.toggle('is-on', on);
         if (U.a < 0.01) continue;
         var ux = W * UX[ui], uy = mid + H * UY[ui] + Math.sin(clock * 0.9 + ui * 1.7) * 5;
@@ -628,8 +628,8 @@
       for (var i = 0; i < Os.length; i++) {
         var o = Os[i]; if (o.drag) continue;
         var side = (i % 2 ? 1 : -1) * (o.bvx >= 0 ? 1 : -1);
-        o.vx = clamp(o.vx + k * 0.35 * o.d * (o.bvx >= 0 ? 1 : -1), -140, 140);
-        o.vy = clamp(o.vy - k * 0.28 * o.d, -100, 100);
+        o.vx = clamp(o.vx + k * 0.2 * o.d * (o.bvx >= 0 ? 1 : -1), -90, 90);
+        o.vy = clamp(o.vy - k * 0.15 * o.d, -60, 60);
         o.vr = clamp(o.vr + k * 0.05 * side, -18, 18);
         o.wv += Math.abs(k) * 0.008;
       }

@@ -14,9 +14,9 @@
 .omh--story .omh__pin{position:sticky;top:var(--hdr,100px);min-height:0;height:calc(100vh - var(--hdr,100px));height:calc(100svh - var(--hdr,100px))}
 .omh__chapters{display:grid}
 .omh__ch{grid-area:1/1;opacity:0;visibility:hidden;transform:translateY(14px);filter:blur(6px);
-  transition:opacity .8s cubic-bezier(.4,0,.2,1),transform 1.2s var(--omh-ease),filter .9s cubic-bezier(.4,0,.2,1),visibility 0s linear .9s}
+  transition:opacity 1s cubic-bezier(.4,0,.2,1),transform 1.5s cubic-bezier(.22,1,.36,1),filter 1.1s cubic-bezier(.4,0,.2,1),visibility 0s linear 1.1s}
 .omh__ch.is-leave{transform:translateY(-12px)}
-.omh__ch.is-active{opacity:1;visibility:visible;transform:none;filter:none;transition:opacity 1s cubic-bezier(.4,0,.2,1) .28s,transform 1.4s var(--omh-ease) .28s,filter 1s cubic-bezier(.4,0,.2,1) .28s,visibility 0s}
+.omh__ch.is-active{opacity:1;visibility:visible;transform:none;filter:none;transition:opacity 1.4s cubic-bezier(.4,0,.2,1) .35s,transform 1.8s cubic-bezier(.22,1,.36,1) .35s,filter 1.3s cubic-bezier(.4,0,.2,1) .35s,visibility 0s}
 .omh:not(.omh--story) .omh__ch{display:none}
 .omh:not(.omh--story) .omh__ch[data-ch="4"]{display:block;opacity:1;visibility:visible;transform:none;filter:none}
 .omh__hint{position:absolute;left:50%;bottom:26px;z-index:4;display:flex;flex-direction:column;align-items:center;gap:10px;transform:translateX(-50%);
@@ -48,11 +48,11 @@
 .omh__flow.is-on{visibility:visible;pointer-events:auto}
 .omh__flow:hover{border-color:var(--omh-raspberry);background:rgba(48,32,100,.8)}
 /* fim de Aprender: os quatro agentes em destaque, em palcos de vidro líquido */
-.omh__flow{transition:border-color .35s,background-color .35s,transform .45s var(--omh-ease),padding .6s var(--omh-ease),font-size .6s var(--omh-ease),gap .6s var(--omh-ease),box-shadow .6s}
+.omh__flow{transition:border-color .8s,background-color .8s,transform .8s var(--omh-ease),padding 1s cubic-bezier(.22,1,.36,1),font-size 1s cubic-bezier(.22,1,.36,1),gap 1s cubic-bezier(.22,1,.36,1),box-shadow 1s}
 /* Resolver: cada agente ganha um check quando a resolução chega pelo fluxo */
 .omh__done{display:inline-flex;align-items:center;gap:7px;max-width:0;opacity:0;overflow:hidden;margin-left:-6px;
   font-size:.78em;font-weight:700;letter-spacing:.02em;color:var(--omh-mint);white-space:nowrap;
-  transition:max-width .7s var(--omh-ease),opacity .4s,margin .7s var(--omh-ease)}
+  transition:max-width 1.1s cubic-bezier(.22,1,.36,1),opacity .8s,margin 1.1s cubic-bezier(.22,1,.36,1)}
 .omh__done svg{flex:none;width:1.5em;height:1.5em;fill:none;stroke:var(--omh-mint);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;border-radius:50%}
 .omh__done circle{stroke-dasharray:60;stroke-dashoffset:60;transition:stroke-dashoffset .7s var(--omh-ease) .1s;fill:rgba(85,255,198,.12)}
 .omh__done path{stroke-dasharray:16;stroke-dashoffset:16;transition:stroke-dashoffset .45s var(--omh-ease) .55s}
@@ -111,7 +111,7 @@
 .omh__bubble{display:grid;font-size:12.5px;line-height:1.3;color:#fff;padding:8px 13px;border-radius:12px;
   background:rgba(32,22,72,.6);border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
   box-shadow:0 10px 30px rgba(20,10,50,.25);transition:border-color .4s}
-.omh__say{grid-area:1/1;display:flex;align-items:center;gap:6px;white-space:nowrap;opacity:0;transform:translateY(6px);transition:opacity .7s cubic-bezier(.4,0,.2,1),transform .9s var(--omh-ease)}
+.omh__say{grid-area:1/1;display:flex;align-items:center;gap:6px;white-space:nowrap;opacity:0;transform:translateY(6px);transition:opacity 1s cubic-bezier(.4,0,.2,1),transform 1.3s cubic-bezier(.22,1,.36,1)}
 .omh__say[data-ch="0"]{font-style:italic}
 .omh__say[data-ch="1"]{font-weight:700;letter-spacing:.01em}
 .omh__say svg{width:14px;height:14px;flex:none;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -142,10 +142,9 @@
 .omh__w{display:inline-block;white-space:nowrap}
 .omh__c{display:inline-block;transform-origin:50% 100%}
 /* título: as letras entram como barras de equalizador, em ondas, a cada capítulo */
-.omh__ch.is-active .omh__c,.omh:not(.omh--story) .omh__c{animation:omhChar 1.35s var(--omh-ease) both;animation-delay:calc(var(--d,0) * 1ms + 280ms)}
-@keyframes omhChar{0%{opacity:0;transform:translateY(.45em) scaleY(.15);filter:blur(6px)}
-  45%{opacity:1;transform:translateY(-.08em) scaleY(1.18);filter:blur(0)}
-  70%{transform:translateY(.02em) scaleY(.94)}
+.omh__ch.is-active .omh__c,.omh:not(.omh--story) .omh__c{animation:omhChar 1.6s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--d,0) * 0.8ms + 350ms)}
+@keyframes omhChar{0%{opacity:0;transform:translateY(.35em) scaleY(.4);filter:blur(5px)}
+  55%{opacity:1;transform:translateY(-.02em) scaleY(1.04);filter:blur(0)}
   100%{opacity:1;transform:none;filter:none}}
 @media (prefers-reduced-motion:reduce){.omh__c,.omh__fill i,.omh__fill i::before,.omh__fill i::after{animation:none!important}}
 .omh[data-ch="3"] .omh__done-t{display:none}
