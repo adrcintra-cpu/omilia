@@ -309,7 +309,7 @@
     mouse: true,          // reação ao cursor
     scroll: true,         // reduz a amplitude ao rolar
     staticAt: 4.8,        // instante (0–15) desenhado na versão estática (reduced motion)
-    glass: { desktop: 5, tablet: 4, mobile: 3 },        // Os de vidro líquido
+    glass: { desktop: 0, tablet: 0, mobile: 0 },        // Os de vidro líquido (desligados; ex.: 5/4/3 para ligar)
     glassSize: [150, 320],  // altura mínima e máxima de cada O, em px (desktop)
     glassSpeed: 1,          // deriva lenta quando a página está parada
     glassScroll: 1,         // força dos efeitos dos Os ao rolar a página
@@ -809,8 +809,9 @@
     }
     function buildGlass() {
       if (!gl || !tpl || !tpl.content) return;
-      gl.innerHTML = ''; Os = [];
+      gl.innerHTML = ''; Os = []; lctx = null; lc = null;
       var r = pin.getBoundingClientRect(); GW = r.width; GH = r.height;
+      if (!cfg.glass[window.innerWidth <= 600 ? 'mobile' : window.innerWidth <= 1100 ? 'tablet' : 'desktop']) return;
       lc = document.createElement('canvas'); lc.className = 'omh__gcv'; gl.appendChild(lc); lctx = lc.getContext('2d'); sizeLens();
       var n = cfg.glass[window.innerWidth <= 600 ? 'mobile' : window.innerWidth <= 1100 ? 'tablet' : 'desktop'];
       for (var i = 0; i < n; i++) {

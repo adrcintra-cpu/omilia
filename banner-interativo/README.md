@@ -96,3 +96,4 @@ Para usar o banner sem narrativa (ciclo automático de 15 s), adicione `data-omh
 - Os movimentos dos Os ficaram mais suaves: flutuação menor, impulso de scroll reduzido, bordas sem quique e colisões leves.
 
 - Transições entre capítulos mais suaves: rolagem amortecida, crossfade mais longo entre títulos e 380vh de rolagem para a narrativa (antes 300vh).
+- Os desligados por padrão (`glass: {desktop:0, tablet:0, mobile:0}`). Para religar, use `window.OMH_CONFIG = { glass: { desktop: 5, tablet: 4, mobile: 3 } }`.
