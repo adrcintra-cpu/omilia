@@ -94,3 +94,5 @@ Para usar o banner sem narrativa (ciclo automático de 15 s), adicione `data-omh
 - Resolver: cada palco recebe o check "Resolvido". Em Aprender o check continua, sem o texto.
 - Aprender: cada produto se enche de conhecimento, um depois do outro. É um líquido com onda animada controlado pela variável CSS `--k` (0→1), e `.is-full` marca o palco cheio.
 - Os movimentos dos Os ficaram mais suaves: flutuação menor, impulso de scroll reduzido, bordas sem quique e colisões leves.
+
+- Transições entre capítulos mais suaves: rolagem amortecida, crossfade mais longo entre títulos e 380vh de rolagem para a narrativa (antes 300vh).

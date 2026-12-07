@@ -10,12 +10,13 @@
   min-height:clamp(620px,calc(100vh - var(--hdr,100px)),980px);min-height:clamp(620px,calc(100svh - var(--hdr,100px)),980px);
   background:linear-gradient(118deg,#302760 0%,#3f3282 38%,#4f3490 58%,#5c3694 74%,#85398a 90%,#a53b83 100%)}
 /* narrativa guiada pela rolagem: o banner fica fixo enquanto a página rola pelos capítulos */
-.omh--story{height:calc(100vh - var(--hdr,100px) + 300vh);height:calc(100svh - var(--hdr,100px) + 300vh)}
+.omh--story{height:calc(100vh - var(--hdr,100px) + 380vh);height:calc(100svh - var(--hdr,100px) + 380vh)}
 .omh--story .omh__pin{position:sticky;top:var(--hdr,100px);min-height:0;height:calc(100vh - var(--hdr,100px));height:calc(100svh - var(--hdr,100px))}
 .omh__chapters{display:grid}
 .omh__ch{grid-area:1/1;opacity:0;visibility:hidden;transform:translateY(14px);filter:blur(6px);
-  transition:opacity .55s var(--omh-ease),transform .9s var(--omh-ease),filter .6s var(--omh-ease),visibility 0s linear .6s}
-.omh__ch.is-active{opacity:1;visibility:visible;transform:none;filter:none;transition-delay:.08s,.08s,.08s,0s}
+  transition:opacity .8s cubic-bezier(.4,0,.2,1),transform 1.2s var(--omh-ease),filter .9s cubic-bezier(.4,0,.2,1),visibility 0s linear .9s}
+.omh__ch.is-leave{transform:translateY(-12px)}
+.omh__ch.is-active{opacity:1;visibility:visible;transform:none;filter:none;transition:opacity 1s cubic-bezier(.4,0,.2,1) .28s,transform 1.4s var(--omh-ease) .28s,filter 1s cubic-bezier(.4,0,.2,1) .28s,visibility 0s}
 .omh:not(.omh--story) .omh__ch{display:none}
 .omh:not(.omh--story) .omh__ch[data-ch="4"]{display:block;opacity:1;visibility:visible;transform:none;filter:none}
 .omh__hint{position:absolute;left:50%;bottom:26px;z-index:4;display:flex;flex-direction:column;align-items:center;gap:10px;transform:translateX(-50%);
@@ -110,12 +111,12 @@
 .omh__bubble{display:grid;font-size:12.5px;line-height:1.3;color:#fff;padding:8px 13px;border-radius:12px;
   background:rgba(32,22,72,.6);border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
   box-shadow:0 10px 30px rgba(20,10,50,.25);transition:border-color .4s}
-.omh__say{grid-area:1/1;display:flex;align-items:center;gap:6px;white-space:nowrap;opacity:0;transform:translateY(6px);transition:opacity .45s var(--omh-ease),transform .6s var(--omh-ease)}
+.omh__say{grid-area:1/1;display:flex;align-items:center;gap:6px;white-space:nowrap;opacity:0;transform:translateY(6px);transition:opacity .7s cubic-bezier(.4,0,.2,1),transform .9s var(--omh-ease)}
 .omh__say[data-ch="0"]{font-style:italic}
 .omh__say[data-ch="1"]{font-weight:700;letter-spacing:.01em}
 .omh__say svg{width:14px;height:14px;flex:none;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .omh__ok{stroke:var(--omh-mint)}.omh__lrn{stroke:var(--omh-raspberry)}
-.omh[data-ch="0"] .omh__say[data-ch="0"],.omh[data-ch="1"] .omh__say[data-ch="1"],.omh[data-ch="2"] .omh__say[data-ch="2"],.omh[data-ch="3"] .omh__say[data-ch="3"]{opacity:1;transform:none;transition-delay:.15s}
+.omh[data-ch="0"] .omh__say[data-ch="0"],.omh[data-ch="1"] .omh__say[data-ch="1"],.omh[data-ch="2"] .omh__say[data-ch="2"],.omh[data-ch="3"] .omh__say[data-ch="3"]{opacity:1;transform:none;transition-delay:.3s}
 .omh[data-ch="2"] .omh__bubble{border-color:rgba(85,255,198,.45)}
 .omh[data-ch="3"] .omh__bubble{border-color:rgba(242,61,126,.5)}
 
@@ -141,7 +142,7 @@
 .omh__w{display:inline-block;white-space:nowrap}
 .omh__c{display:inline-block;transform-origin:50% 100%}
 /* título: as letras entram como barras de equalizador, em ondas, a cada capítulo */
-.omh__ch.is-active .omh__c,.omh:not(.omh--story) .omh__c{animation:omhChar 1s var(--omh-ease) both;animation-delay:calc(var(--d,0) * 1ms)}
+.omh__ch.is-active .omh__c,.omh:not(.omh--story) .omh__c{animation:omhChar 1.35s var(--omh-ease) both;animation-delay:calc(var(--d,0) * 1ms + 280ms)}
 @keyframes omhChar{0%{opacity:0;transform:translateY(.45em) scaleY(.15);filter:blur(6px)}
   45%{opacity:1;transform:translateY(-.08em) scaleY(1.18);filter:blur(0)}
   70%{transform:translateY(.02em) scaleY(.94)}

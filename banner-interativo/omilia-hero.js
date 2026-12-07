@@ -115,9 +115,9 @@
     function frame(dt) {
       var cyc = cfg.cycle, tc = ((clock % cyc) + cyc) % cyc;
       var u = reduce ? cfg.staticAt : tc / cyc * 15, tau = TAU * u / 15;
-      if (story) { sp = reduce ? spT : sp + (spT - sp) * Math.min(1, dt * 5 || 1); tau = TAU * tc / cyc; }
+      if (story) { sp = reduce ? spT : sp + (spT - sp) * Math.min(1, dt * 2.4 || 1); tau = TAU * tc / cyc; }
       var S = story ? storyPhases(sp, clock) : phases(u);
-      var curCh = story ? Math.min(4, Math.floor(spT / 0.2 + 1e-6)) : Math.min(4, Math.floor(u / 3));
+      var curCh = story ? Math.min(4, Math.floor(sp / 0.2 + 1e-6)) : Math.min(4, Math.floor(u / 3));
       if (curCh !== lastCh) { lastCh = curCh; root.setAttribute('data-ch', String(curCh)); fcount = 0; }
       glassStep(dt);
       bumps = glassBumps();
@@ -226,7 +226,7 @@
       for (var ui = 0; ui < users.length; ui++) {
         var U = users[ui];
         if (U.hid) continue;
-        var on = story ? (spT >= ui * 0.025 && spT < 0.72) : (u >= 0.4 + ui * 0.5 && u < 12);
+        var on = story ? (sp >= ui * 0.025 && sp < 0.72) : (u >= 0.4 + ui * 0.5 && u < 12);
         if ((mode === 'mobile' && curCh === 2) || (story && S.G > 0.3)) on = false;
         U.a = dt > 0 ? U.a + ((on ? 1 : 0) - U.a) * Math.min(1, dt * 3) : (on ? 1 : 0);
         U.el.classList.toggle('is-on', on);
@@ -339,10 +339,11 @@
 
       // etapas do ciclo / capítulos da narrativa
       if (story) {
-        var ci = Math.min(4, Math.floor(spT / 0.2 + 1e-6));
+        var ci = Math.min(4, Math.floor(sp / 0.2 + 1e-6));
         if (ci !== chIdx) {
-          chIdx = ci;
+          var prevCh = chIdx; chIdx = ci;
           for (var c = 0; c < chapters.length; c++) {
+            chapters[c].classList.toggle('is-leave', c === prevCh && ci > prevCh);
             chapters[c].classList.toggle('is-active', c === ci);
             chapters[c].setAttribute('aria-hidden', c === ci ? 'false' : 'true');
           }
