@@ -60,8 +60,8 @@
       line: 0.03 + 0.97 * ss(0.05, 0.32, p),                    // de linha reta a gráfico
       L: 1 - ss(0.16, 0.26, p), xf: ((t * 0.3) % 1.4) - 0.2,     // escuta: pulsos percorrendo a linha
       N: ss(0.21, 0.32, p) - ss(0.44, 0.52, p),
-      B: Math.max(ss(0.42, 0.53, p) - ss(0.6, 0.67, p), ss(0.72, 0.79, p) - ss(0.84, 0.9, p)),
-      G: ss(0.72, 0.79, p) - ss(0.84, 0.9, p),                  // fim de Aprender: os agentes em destaque, em vidro líquido
+      B: ss(0.42, 0.53, p) - ss(0.84, 0.9, p),
+      G: ss(0.44, 0.53, p) - ss(0.84, 0.9, p),                  // Resolver e Aprender: agentes em palcos de vidro líquido
       R: ss(0.6, 0.63, p) * (1 - ss(0.7, 0.74, p)), xr: -0.12 + 1.24 * ss(0.61, 0.72, p),
       O: ss(0.64, 0.78, p)
     };
@@ -227,7 +227,7 @@
         var U = users[ui];
         if (U.hid) continue;
         var on = story ? (spT >= ui * 0.025 && spT < 0.72) : (u >= 0.4 + ui * 0.5 && u < 12);
-        if (mode === 'mobile' && curCh === 2) on = false;
+        if ((mode === 'mobile' && curCh === 2) || (story && S.G > 0.3)) on = false;
         U.a = dt > 0 ? U.a + ((on ? 1 : 0) - U.a) * Math.min(1, dt * 3) : (on ? 1 : 0);
         U.el.classList.toggle('is-on', on);
         if (U.a < 0.01) continue;
@@ -324,11 +324,12 @@
         var el = flows[n];
         el.classList.toggle('is-on', o > 0.01);
         // Resolver: o check aparece quando a resolução chega ao agente, um de cada vez
-        var dn = story ? (curCh === 2 && (sp - 0.4) / 0.2 > 0.28 + n * 0.13) : (u > 7 + n * 0.45 && u < 9.6);
+        var dn = story ? ((curCh === 2 && (sp - 0.4) / 0.2 > 0.28 + n * 0.13) || curCh === 3) : (u > 7 + n * 0.45 && u < 9.6);
         if (dn !== el.classList.contains('is-done')) el.classList.toggle('is-done', dn);
-        // Resolver: o check aparece quando a resolução chega ao agente, um de cada vez
-        var dn = story ? (curCh === 2 && (sp - 0.4) / 0.2 > 0.28 + n * 0.13) : (u > 7 + n * 0.45 && u < 9.6);
-        if (dn !== el.classList.contains('is-done')) el.classList.toggle('is-done', dn);
+        // Aprender: cada produto vai se enchendo de conhecimento, um depois do outro
+        var kf = story ? clamp((sp - 0.61 - n * 0.035) / 0.085, 0, 1) : clamp((u - 9.2 - n * 0.35) / 1.4, 0, 1) * (u < 12.4 ? 1 : 0);
+        el.style.setProperty('--k', kf.toFixed(3));
+        if ((kf >= 1) !== el.classList.contains('is-full')) el.classList.toggle('is-full', kf >= 1);
         if (o > 0.01) {
           var lxp = x0 + span * fe + 14 - (1 - o) * 18, lyp = mid + (n - 1.5) * fy - (flowH[n] || 0) / 2;
           el.style.opacity = o.toFixed(3);
@@ -542,23 +543,23 @@
         if (!o.drag) {
           if (ptr.in) {                                         // foge do cursor como líquido
             var dx = o.x - ptr.x, dy = o.y - ptr.y, ds = Math.sqrt(dx * dx + dy * dy) || 1, R = o.h * 0.75 + 90;
-            if (ds < R) { var f = (1 - ds / R) * 1400 * dt; o.vx += dx / ds * f; o.vy += dy / ds * f; o.wv += f * 0.004; }
+            if (ds < R) { var f = (1 - ds / R) * 480 * dt; o.vx += dx / ds * f; o.vy += dy / ds * f; }
           }
-          var e = Math.min(1, dt * 1.4);
+          var e = Math.min(1, dt * 0.8);
           o.vx += (o.bvx - o.vx) * e; o.vy += (o.bvy - o.vy) * e;
-          o.vy += Math.sin(gt * 0.6 + o.ph) * 14 * dt;           // flutuação
-          o.vr += (Math.sin(gt * 0.35 + o.ph) * 4 - o.vr) * Math.min(1, dt * 0.8);
+          o.vy += Math.sin(gt * 0.42 + o.ph) * 7 * dt;           // flutuação suave
+          o.vr += (Math.sin(gt * 0.25 + o.ph) * 2.5 - o.vr) * Math.min(1, dt * 0.5);
           o.x += o.vx * dt; o.y += o.vy * dt; o.r += o.vr * dt;
-          if (o.y < o.h * 0.35) { o.y = o.h * 0.35; o.vy = Math.abs(o.vy) * 0.6; o.bvy = Math.abs(o.bvy); o.wv += 1.2; }
-          if (o.y > GH - o.h * 0.35) { o.y = GH - o.h * 0.35; o.vy = -Math.abs(o.vy) * 0.6; o.bvy = -Math.abs(o.bvy); o.wv += 1.2; }
+          if (o.y < o.h * 0.35) { o.vy += (o.h * 0.35 - o.y) * 2 * dt; o.bvy = Math.abs(o.bvy); }
+          if (o.y > GH - o.h * 0.35) { o.vy -= (o.y - (GH - o.h * 0.35)) * 2 * dt; o.bvy = -Math.abs(o.bvy); }
           if (o.x < -o.w * 1.1 || o.x > GW + o.w * 1.1) spawn(o, false);
         }
         for (var j = i + 1; j < Os.length; j++) {                 // colisão suave entre os Os
           var p = Os[j], cx = p.x - o.x, cy = p.y - o.y, cd = Math.sqrt(cx * cx + cy * cy) || 1, min = (o.w + p.w) * 0.42;
           if (cd < min) {
             var push = (min - cd) / min, nx = cx / cd, ny = cy / cd;
-            if (!o.drag) { o.vx -= nx * push * 120; o.vy -= ny * push * 120; o.wv += push * 2; }
-            if (!p.drag) { p.vx += nx * push * 120; p.vy += ny * push * 120; p.wv += push * 2; }
+            if (!o.drag) { o.vx -= nx * push * 40; o.vy -= ny * push * 40; }
+            if (!p.drag) { p.vx += nx * push * 40; p.vy += ny * push * 40; }
           }
         }
         o.wv += -o.wob * 90 * dt - o.wv * 6 * dt; o.wob += o.wv * dt;   // gelatina
@@ -602,7 +603,7 @@
       function release() {
         if (!o.drag) return;
         o.drag = false; o.el.classList.remove('is-drag');
-        o.vx = clamp(o.vx, -1600, 1600); o.vy = clamp(o.vy, -1600, 1600);
+        o.vx = clamp(o.vx, -700, 700); o.vy = clamp(o.vy, -700, 700);
         if (Math.abs(o.vx) > 60) o.bvx = Math.sign(o.vx) * Math.abs(o.bvx);
         if (moved < 6) {                                          // clique: o O pulsa e manda uma onda
           o.wv += 5;
@@ -626,9 +627,9 @@
       for (var i = 0; i < Os.length; i++) {
         var o = Os[i]; if (o.drag) continue;
         var side = (i % 2 ? 1 : -1) * (o.bvx >= 0 ? 1 : -1);
-        o.vx = clamp(o.vx + k * 1.3 * o.d * (o.bvx >= 0 ? 1 : -1), -520, 520);
-        o.vy = clamp(o.vy - k * 0.9 * o.d, -360, 360);
-        o.vr = clamp(o.vr + k * 0.25 * side, -90, 90);
+        o.vx = clamp(o.vx + k * 0.35 * o.d * (o.bvx >= 0 ? 1 : -1), -140, 140);
+        o.vy = clamp(o.vy - k * 0.28 * o.d, -100, 100);
+        o.vr = clamp(o.vr + k * 0.05 * side, -18, 18);
         o.wv += Math.abs(k) * 0.008;
       }
       if (Math.abs(k) > 8 && Math.random() < 0.35) {

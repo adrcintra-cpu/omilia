@@ -87,3 +87,10 @@ Para usar o banner sem narrativa (ciclo automático de 15 s), adicione `data-omh
 - A animação para quando o banner sai da tela ou a aba fica oculta.
 - Canvas com resolução limitada em telas de alta densidade; menos linhas e partículas no celular.
 - Sem áudio, sem microfone.
+
+
+## Resolver e Aprender (atualização)
+- Resolver e Aprender usam o mesmo palco grande em vidro líquido para os 4 agentes (classe `omh--agents`).
+- Resolver: cada palco recebe o check "Resolvido". Em Aprender o check continua, sem o texto.
+- Aprender: cada produto se enche de conhecimento, um depois do outro. É um líquido com onda animada controlado pela variável CSS `--k` (0→1), e `.is-full` marca o palco cheio.
+- Os movimentos dos Os ficaram mais suaves: flutuação menor, impulso de scroll reduzido, bordas sem quique e colisões leves.
