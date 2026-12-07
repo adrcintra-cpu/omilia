@@ -218,7 +218,11 @@
   .omh__ico{width:22px;height:22px}
   .omh__ico svg{width:13px;height:13px}
   .omh__done-t{display:none}
-  .omh__bubble{display:none}
+  .omh__user{gap:7px}
+  .omh__bubble{font-size:10.5px;line-height:1.25;padding:6px 9px;border-radius:10px;max-width:calc(46vw - 44px)}
+  .omh__user:nth-child(2) .omh__bubble{max-width:62vw}
+  .omh__say{white-space:normal;gap:4px}
+  .omh__say svg{width:11px;height:11px}
   .omh__av{width:34px;height:34px}
   .omh__av>svg{width:18px;height:18px}
   .omh__user:nth-child(4){display:none}

@@ -223,7 +223,11 @@
   .omh__ico{width:22px;height:22px}
   .omh__ico svg{width:13px;height:13px}
   .omh__done-t{display:none}
-  .omh__bubble{display:none}
+  .omh__user{gap:7px}
+  .omh__bubble{font-size:10.5px;line-height:1.25;padding:6px 9px;border-radius:10px;max-width:calc(46vw - 44px)}
+  .omh__user:nth-child(2) .omh__bubble{max-width:62vw}
+  .omh__say{white-space:normal;gap:4px}
+  .omh__say svg{width:11px;height:11px}
   .omh__av{width:34px;height:34px}
   .omh__av>svg{width:18px;height:18px}
   .omh__user:nth-child(4){display:none}
@@ -504,7 +508,7 @@
       var prc = pin.getBoundingClientRect(), src = stage.getBoundingClientRect(), hx = src.left - prc.left, hy = src.top - prc.top;
       // usuários conectados ao gráfico de som
       var wideU = window.innerWidth > 900;
-      var UX = wideU ? [0.44, 0.54, 0.64, 0.74] : (mode === 'mobile' ? [0.12, 0.46, 0.82, 0.9] : [0.14, 0.38, 0.62, 0.86]);
+      var UX = wideU ? [0.44, 0.54, 0.64, 0.74] : (mode === 'mobile' ? [0.075, 0.24, 0.53, 0.9] : [0.14, 0.38, 0.62, 0.86]);
       var UY = wideU ? [-0.38, 0.36, -0.4, 0.37] : [-0.34, 0.33, -0.34, 0.33];
       if ((fcount++ % 30) === 0) users.forEach(function (U) { U.w = U.el.offsetWidth; });
       var avR = mode === 'mobile' ? 17 : 23;

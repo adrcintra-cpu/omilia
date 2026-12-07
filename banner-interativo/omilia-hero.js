@@ -219,7 +219,7 @@
       var prc = pin.getBoundingClientRect(), src = stage.getBoundingClientRect(), hx = src.left - prc.left, hy = src.top - prc.top;
       // usuários conectados ao gráfico de som
       var wideU = window.innerWidth > 900;
-      var UX = wideU ? [0.44, 0.54, 0.64, 0.74] : (mode === 'mobile' ? [0.12, 0.46, 0.82, 0.9] : [0.14, 0.38, 0.62, 0.86]);
+      var UX = wideU ? [0.44, 0.54, 0.64, 0.74] : (mode === 'mobile' ? [0.075, 0.24, 0.53, 0.9] : [0.14, 0.38, 0.62, 0.86]);
       var UY = wideU ? [-0.38, 0.36, -0.4, 0.37] : [-0.34, 0.33, -0.34, 0.33];
       if ((fcount++ % 30) === 0) users.forEach(function (U) { U.w = U.el.offsetWidth; });
       var avR = mode === 'mobile' ? 17 : 23;
